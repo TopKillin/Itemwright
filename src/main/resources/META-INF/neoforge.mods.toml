@@ -1,0 +1,41 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+description = '''
+Make your own items in simple text files: names, stats, enchantments, food and skills. Works together with MagicSpells and Mobwright.
+'''
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.150,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+# Not needed. With it, items can cast its spells (spell: ...).
+[[dependencies.${mod_id}]]
+modId = "magicspells"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+# Not needed. With it, items can use its skills (do: ...). Older versions still have custom items of their own.
+[[dependencies.${mod_id}]]
+modId = "mobwright"
+type = "optional"
+versionRange = "[0.1.0-beta.6,)"
+ordering = "NONE"
+side = "BOTH"

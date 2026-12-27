@@ -1,0 +1,24 @@
+# Items that cast spells of the MagicSpells mod. Use any spell you have, also your own from the Spell Forge.
+
+ember_staff:
+  item: blaze_rod
+  name: "&6Ember Staff"
+  lore:
+    - "&eRight-click: &7a ball of fire"
+  skills:
+    - when: use
+      spell: fireball
+      cooldown: 4
+
+# Add "cost: true" to make it take the mana that the spell normally takes.
+storm_axe:
+  item: iron_axe
+  name: "&bStorm Axe"
+  lore:
+    - "&eOn hit: &7sometimes calls lightning"
+  stats: { damage: 10 }
+  skills:
+    - when: attack
+      spell: lightning
+      chance: 20%
+      cooldown: 3
