@@ -5,6 +5,7 @@ import com.example.itemwright.config.GameLookup;
 import com.example.itemwright.config.Problems;
 import com.example.itemwright.config.YamlFolder;
 import com.example.itemwright.network.ItemListPayload;
+import com.example.itemwright.slots.Slotting;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * The loaded items.
@@ -31,16 +33,20 @@ import java.util.TreeMap;
 public final class Items {
     private static Map<String, ItemDefinition> items = Map.of();
     private static Problems problems = new Problems();
-    private static List<String> keptOld = List.of();
+    private static List<String> keptOld = List.of(), brokenItems = List.of();
+    /** Counts how often everything was read. */
+    private static int generation;
     private static Path folder = ItemwrightMod.folder();
-    /** Mods that use our items and want to look again when those change. */
-    private static final List<Runnable> LISTENERS = new ArrayList<>();
+    /** Mods that use our items and want to look again when those change. They can add themselves at the same moment. */
+    private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
 
     public static Map<String, ItemDefinition> all() { return items; }
 
+    static int generation() { return generation; }
+
     public static List<Problems.Problem> problems() { return problems.all(); }
 
-    /** Items whose new version was broken, so the previous one is still in use. */
+    /** Items, slots and attunements whose new version was broken, so the previous one is still in use. */
     public static List<String> keptOld() { return keptOld; }
 
     public static void onChange(Runnable listener) { LISTENERS.add(listener); }
@@ -60,17 +66,24 @@ public final class Items {
         problems = new Problems();
         List<String> kept = new ArrayList<>();
         GameLookup lookup = new GameLookup(server.registryAccess());
+        List<Runnable> checks = new ArrayList<>();
         items = Map.copyOf(YamlFolder.load(folder, "items", "item", problems, items, ItemDefinition::file, kept,
-                (id, node) -> ItemDefinition.parse(id, node, lookup)));
+                (id, node) -> ItemDefinition.parse(id, node, lookup, checks)));
+        brokenItems = List.copyOf(kept);
+        Slotting.read(folder, lookup, problems, kept, checks);
+        // Items, slots and attunements all use each other's names.
+        checks.forEach(Runnable::run);
         keptOld = List.copyOf(kept);
     }
 
     private static void readSkills() {
         Map<String, ItemDefinition> ready = new TreeMap<>();
         // The old version of a broken item keeps the skills it had. Its mistakes were already reported.
-        new TreeMap<>(items).forEach((id, item) -> ready.put(id, keptOld.contains(id) ? item : item.withSkills(SkillReaders.read(item))));
+        new TreeMap<>(items).forEach((id, item) -> ready.put(id, brokenItems.contains(id) ? item : item.withSkills(SkillReaders.read(item))));
         items = Map.copyOf(ready);
-        ItemwrightMod.LOGGER.info("Loaded {} items", items.size());
+        Slotting.finish();
+        generation++;
+        ItemwrightMod.LOGGER.info("Loaded {} items, {} kinds of slots and {} attunements", items.size(), Slotting.kinds().size(), Slotting.attunements().size());
         problems.all().forEach(problem -> ItemwrightMod.LOGGER.warn("{}", problem));
     }
 
@@ -84,7 +97,8 @@ public final class Items {
     @SubscribeEvent
     static void onStopped(ServerStoppedEvent event) {
         items = Map.of();
-        keptOld = List.of();
+        keptOld = brokenItems = List.of();
+        Slotting.clear();
     }
 
     /** When someone joins. Their game needs the items for the creative menu and the Spell Forge. */

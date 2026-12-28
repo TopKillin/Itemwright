@@ -1,0 +1,29 @@
+# Attunements can give skills too. They are written like the skills of an item. These need the MagicSpells mod.
+
+storm:
+  name: "&bStorm"
+  bonuses:
+    - at: 2-3
+      gear: weapon
+      text: "&bSpark: &7hits sometimes call lightning"
+      skills:
+        - { when: attack, spell: lightning, chance: 15%, cooldown: 3 }
+    # The stronger version. It takes the place of the one above.
+    - at: 4
+      gear: weapon
+      text: "&bThunder: &7hits often call lightning"
+      skills:
+        - { when: attack, spell: lightning, chance: 40%, cooldown: 2 }
+    # The same runes in armor.
+    - at: 2
+      gear: armor
+      text: "&bStatic: &7lightning for who hits you"
+      skills:
+        - { when: hurt, spell: lightning, chance: 25%, cooldown: 5 }
+    # A combination: this needs some Ember too.
+    - at: 1
+      needs: { ember: 2 }
+      gear: sword
+      text: "&eFirestorm: &7right-click for a ball of fire"
+      skills:
+        - { when: use, spell: fireball, cooldown: 4 }

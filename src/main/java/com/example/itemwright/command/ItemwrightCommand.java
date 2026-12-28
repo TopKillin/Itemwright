@@ -5,6 +5,7 @@ import com.example.itemwright.item.ItemDefinition;
 import com.example.itemwright.item.Items;
 import com.example.itemwright.config.Problems;
 import com.example.itemwright.ItemwrightMod;
+import com.example.itemwright.slots.Slotting;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -30,7 +31,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.TreeMap;
 
-/** /itemwright give, list and reload. */
+/** /itemwright give, list, slots and reload. */
 @EventBusSubscriber(modid = ItemwrightMod.MODID)
 public final class ItemwrightCommand {
     private static final int MAX_PROBLEMS_SHOWN = 10;
@@ -48,6 +49,10 @@ public final class ItemwrightCommand {
                                         .then(Commands.argument("amount", IntegerArgumentType.integer(1, 640))
                                                 .executes(context -> give(context, IntegerArgumentType.getInteger(context, "amount")))))))
                 .then(Commands.literal("list").executes(ItemwrightCommand::list))
+                .then(Commands.literal("slots")
+                        .then(Commands.argument("kind", StringArgumentType.word())
+                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(Slotting.kinds().keySet(), builder))
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(0, 12)).executes(ItemwrightCommand::slots))))
                 .then(Commands.literal("reload").executes(ItemwrightCommand::reload));
     }
 
@@ -90,11 +95,32 @@ public final class ItemwrightCommand {
         return Items.all().size();
     }
 
+    /** Changes the item in your hand. */
+    private static int slots(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ItemStack stack = context.getSource().getPlayerOrException().getMainHandItem();
+        String kind = StringArgumentType.getString(context, "kind");
+        if (!Slotting.kinds().containsKey(kind)) {
+            context.getSource().sendFailure(Component.literal("There is no kind of slot called '" + kind + "'."
+                    + Suggest.closest(kind, Slotting.kinds().keySet()) + " They are in config/itemwright/slots"));
+            return 0;
+        }
+        if (!Slotting.setSlots(stack, kind, IntegerArgumentType.getInteger(context, "amount"))) {
+            context.getSource().sendFailure(Component.literal(stack.isEmpty() ? "Hold the item that should get slots"
+                    : stack.getMaxStackSize() > 1 ? "Items that can be stacked can't have slots" : "An item can have at most 12 slots"));
+            return 0;
+        }
+        int now = Slotting.slotsOf(stack).getOrDefault(kind, 0);
+        context.getSource().sendSuccess(() -> stack.getDisplayName().copy().append(" has " + now + " " + kind + (now == 1 ? " slot" : " slots") + " now"), true);
+        return now;
+    }
+
     private static int reload(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         Items.reload(source.getServer());
         int count = Items.all().size();
-        source.sendSuccess(() -> Component.literal("Loaded " + count + (count == 1 ? " item." : " items.")).withStyle(ChatFormatting.GREEN), true);
+        source.sendSuccess(() -> Component.literal("Loaded " + count + (count == 1 ? " item" : " items")
+                + ", " + Slotting.kinds().size() + (Slotting.kinds().size() == 1 ? " kind of slot" : " kinds of slots")
+                + " and " + Slotting.attunements().size() + (Slotting.attunements().size() == 1 ? " attunement." : " attunements.")).withStyle(ChatFormatting.GREEN), true);
         List<Problems.Problem> problems = Items.problems();
         for (Problems.Problem problem : problems.subList(0, Math.min(MAX_PROBLEMS_SHOWN, problems.size()))) {
             source.sendSystemMessage(Component.literal(problem.toString()).withStyle(problem.blocking() ? ChatFormatting.RED : ChatFormatting.YELLOW));

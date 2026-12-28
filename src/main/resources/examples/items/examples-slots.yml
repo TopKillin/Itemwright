@@ -1,0 +1,35 @@
+# Items with slots, and things to put in them. Hold a rune with your mouse in the inventory and right-click the item with it.
+# The kinds of slots are in the slots folder. What the runes do is in the attunements folder.
+
+runeblade:
+  item: iron_sword
+  name: "&fRuneblade"
+  stats: { damage: 6 }
+  slots: { rune: 1-4, gem: 1 }      # every new one gets 1 to 4 rune slots
+
+runeplate:
+  item: iron_chestplate
+  name: "&fRuneplate"
+  slots: { rune: 2, gem: 2 }
+
+ember_rune:
+  item: magma_cream
+  name: "&6Ember Rune"
+  fits: rune
+  gives: { ember: 1 }
+
+# One of these is as good as four small ones.
+greater_ember_rune:
+  item: fire_charge
+  name: "&6Greater Ember Rune"
+  rarity: rare
+  glow: true
+  fits: rune
+  gives: { ember: 4 }
+
+# Takes the last thing out again. Without an item like this, what's in a slot stays there.
+rune_chisel:
+  item: flint
+  name: "&eRune Chisel"
+  lore: "&7Right-click gear to take a rune or gem out. It may break."
+  takes-out: { from: any, breaks: 25%, used-up: true }

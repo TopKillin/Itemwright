@@ -232,6 +232,22 @@ class ItemTest {
         assertEquals(1, com.example.itemwright.item.Items.all().get("a").skills().size());
     }
 
+    /** Mods start at the same time. This went wrong in beta 1: sometimes items couldn't cast spells. */
+    @Test
+    void modsCanAddSkillsAtTheSameMoment() throws Exception {
+        var kinds = com.example.itemwright.item.SkillReaders.class.getDeclaredField("KINDS");
+        kinds.setAccessible(true);
+        java.util.Map<?, ?> map = (java.util.Map<?, ?>) kinds.get(null);
+        int before = map.size();
+        java.util.stream.IntStream.range(0, 20000).parallel().forEach(i ->
+                ItemwrightApi.addSkills("test" + i, (item, number, file, where, skill, problem) -> null, user -> false));
+        try {
+            assertEquals(before + 20000, map.size());
+        } finally {
+            map.keySet().removeIf(key -> key.toString().startsWith("test"));
+        }
+    }
+
     @Test
     void explainsMistakes() throws Exception {
         assertProblem("a:\n  item: iron_swort\n", "Did you mean 'iron_sword'");

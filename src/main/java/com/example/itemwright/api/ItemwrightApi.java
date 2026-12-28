@@ -6,6 +6,7 @@ import com.example.itemwright.item.CustomItems;
 import com.example.itemwright.item.ItemDefinition;
 import com.example.itemwright.item.Items;
 import com.example.itemwright.item.SkillReaders;
+import com.example.itemwright.slots.Slotting;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +43,20 @@ public final class ItemwrightApi {
 
     /** For a player's own game: one of every item on the server. Don't change them. */
     public static Map<String, ItemStack> clientItems() { return ItemwrightMod.clientItems; }
+
+    /** How many slots an item has of every kind. */
+    public static Map<String, Integer> slots(ItemStack stack) { return Slotting.slotsOf(stack); }
+
+    /**
+     * Changes how many slots of one kind an item has, for example when it's forged. Filled ones always stay. This works for
+     * any item that can't be stacked.
+     *
+     * @return false if this item can't have them: there is no such kind, or there would be too many
+     */
+    public static boolean setSlots(ItemStack stack, String kind, int amount) { return Slotting.setSlots(stack, kind, amount); }
+
+    /** How much of every attunement the things in its slots give. */
+    public static Map<String, Integer> attunements(ItemStack stack) { return Slotting.pointsOf(stack); }
 
     /** Reads the files again. Answers what's wrong with them. */
     public static List<String> reload(MinecraftServer server) {

@@ -6,9 +6,9 @@ import net.minecraft.world.entity.LivingEntity;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
@@ -32,7 +32,8 @@ public final class SkillReaders {
 
     /** Which mod brings which option, to explain why something doesn't work. */
     private static final Map<String, String> MODS = Map.of("spell", "MagicSpells", "do", "Mobwright");
-    private static final Map<String, Kind> KINDS = new LinkedHashMap<>();
+    /** Mods start at the same time, each on its own thread, so two can add theirs at the same moment. */
+    private static final Map<String, Kind> KINDS = new ConcurrentHashMap<>();
 
     public static void add(String option, Reader reader, Predicate<LivingEntity> acting) { KINDS.put(option, new Kind(reader, acting)); }
 
@@ -40,11 +41,16 @@ public final class SkillReaders {
     static boolean isActing(LivingEntity user) { return KINDS.values().stream().anyMatch(kind -> kind.acting().test(user)); }
 
     /** A skill with a mistake is left out. The item keeps working without it. */
-    static List<ItemSkill> read(ItemDefinition item) {
+    static List<ItemSkill> read(ItemDefinition item) { return read(item.id(), 1, item.written()); }
+
+    /**
+     * @param owner  what they belong to. Skills with the same owner and number share their cooldown
+     * @param number the number of the first one
+     */
+    public static List<ItemSkill> read(String owner, int number, List<ConfigNode> written) {
         List<ItemSkill> skills = new ArrayList<>();
-        int number = 0;
-        for (ConfigNode node : item.written()) {
-            ItemSkill skill = readOne(item.id(), ++number, node);
+        for (ConfigNode node : written) {
+            ItemSkill skill = readOne(owner, number++, node);
             if (skill != null) skills.add(skill);
         }
         return skills;

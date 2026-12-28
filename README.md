@@ -1,6 +1,6 @@
 # Itemwright (NeoForge 1.21.1)
 
-Make your own items: names, stats, enchantments, food and skills. Items are simple text files. No Java needed.
+Make your own items: names, stats, enchantments, food, skills, and slots for runes, gems or anything else. Items are simple text files. No Java needed.
 
 You need Minecraft 1.21.1 with [NeoForge](https://neoforged.net) 21.1.150 or newer. Put the jar in your `mods` folder. On a
 server, the server and every player need the same version.
@@ -36,6 +36,7 @@ you fix it.
 |---|---|
 | `/itemwright give <player> <item> [amount]` | Gives one of your items. `@s` is yourself |
 | `/itemwright list` | Shows all items. Click one to fill in the give command |
+| `/itemwright slots <kind> <amount>` | Changes how many slots of that kind the item in your hand has |
 | `/itemwright reload` | Reads the files again |
 
 You need cheats on for these, or to be an admin on a server.
@@ -56,6 +57,7 @@ You need cheats on for these, or to be an admin on a server.
 | `fire-proof` | `true`: doesn't burn in lava |
 | `food` | `food: 4`, or `{ hunger: 4, saturation: 5, seconds: 1.6, always: true }`. Makes anything edible |
 | `skills` | See below |
+| `slots`, `gear`, `fits`, `gives`, `takes-out` | See [Slots](#4-slots-runes-gems-and-so-on) |
 
 **Stats** count while you hold it, or wear it if it's something to wear. They are `damage`, `attack-speed`, `health`,
 `armor`, `armor-toughness`, `knockback-resistance`, `speed`, `jump`, `reach`, `mining-speed`, `luck`, `scale`, and others
@@ -117,7 +119,93 @@ healing_wand:
 These have the same options as the skills of mobs, with `if`, `target`, `cooldown` and everything you can write under `do`. They
 are explained in Mobwright's README.
 
-## 4. Using your items in other mods
+## 4. Slots: runes, gems and so on
+
+Items can have slots, and other items fit in them. Together those unlock stats and skills. Itemwright itself doesn't know any
+runes or gems: you decide what the slots are called, what fits, and what it does.
+
+**Putting something in:** in your inventory, pick up the rune with the mouse and right-click the item with it.
+
+There are three things to write, and the first start puts examples of all of them in `config/itemwright`:
+
+**1. A kind of slot**, in `slots/`:
+
+```yaml
+rune:
+  name: "&bRune slot"
+```
+
+**2. An attunement**, in `attunements/`: what you get for how much of it.
+
+```yaml
+fire:
+  name: "&cFire"
+  bonuses:
+    - { at: 1, gear: weapon, each: true, stats: { damage: 1 } }
+    - at: 4
+      gear: weapon
+      text: "&cBurning: &7hits set things on fire"
+      skills:
+        - { when: attack, spell: combust, cooldown: 2 }
+    - { at: 4, gear: armor, text: "&cHot to the touch", stats: { armor: 3 } }
+```
+
+**3. The items**, in `items/`:
+
+```yaml
+rune_sword:
+  item: iron_sword
+  slots: { rune: 1-4 }
+
+small_fire_rune:
+  item: magma_cream
+  fits: rune
+  gives: { fire: 1 }
+
+great_fire_rune:
+  item: fire_charge
+  fits: rune
+  gives: { fire: 4 }
+```
+
+So four small ones do the same as a great one, and in armor they do something else than in a weapon.
+
+| Option of an item | Meaning |
+|---|---|
+| `slots` | How many of each kind: `{ rune: 2, gem: 1 }`. With `1-4` every new item gets its own number. At most 12 together |
+| `fits` | The kind of slot this goes in, or a list: `[rune, gem]` |
+| `gives` | How much of which attunements it gives there: `{ fire: 1, blood: 2 }` |
+| `takes-out` | This item takes the last thing out of a slot again. `takes-out: any`, or `{ from: rune, breaks: 25%, used-up: false }`. Without an item like that, things stay in |
+| `gear` | What kind of gear this is, in your own words: `gear: staff`. Attunements can ask for it. Instead of what the normal item is |
+
+| Option of a bonus | Meaning |
+|---|---|
+| `at` | How much of the attunement it takes. `4` is 4 or more. `2-3` stops at 3, for when something better takes its place |
+| `gear` | Where it works, or a list. A word: `weapon` (`sword`, `axe`, `bow`, `crossbow`, `trident`, `mace`), `tool` (`pickaxe`, `axe`, `shovel`, `hoe`), `armor` (`helmet`, `chestplate`, `leggings`, `boots`), `shield`, `elytra`, or one of your own. Or an item, or a tag like `"#minecraft:swords"`. Without it: everywhere |
+| `needs` | Other attunements it also takes: `{ frost: 2 }` |
+| `text` | A line on the item. It's gray as long as you don't have enough |
+| `stats` | Like the stats of an item, but always added to what's there |
+| `each` | `true`: the stats count once for every point |
+| `skills` | Like the skills of an item |
+
+**Items that aren't yours**, from the game or other mods, are written at the kind of slot:
+
+```yaml
+gem:
+  name: "&aGem slot"
+  fits:                       # what goes in
+    emerald: { life: 1 }
+    othermod:ruby: { fire: 2 }
+  items:                      # what has these slots
+    sword: 0-2
+    othermod:ruby_sword: 3
+```
+
+Gear gets its slots when it's in a player's inventory. Everything that can't be stacked can have them. With
+`when: use` in a slot, right-clicking doesn't do the normal thing of that item any more, so a bow can't shoot. Two damaged
+items crafted into one lose what was in their slots; an anvil keeps the ones of the first.
+
+## 5. Using your items in other mods
 
 - **Mobwright:** use the id everywhere an item is asked for: drops, equipment, `give`, trades. If one of your items has the same
   id as something else, write `itemwright:thunder_axe`. Type `/mobwright reload` if you added a new item.
@@ -134,9 +222,9 @@ are explained in Mobwright's README.
       - othermod:ruby 1-3
   ```
 
-- **Other mods:** see `com.example.itemwright.api.ItemwrightApi`.
+- **Forging and other mods:** `setSlots`, `slots` and `attunements` in the API change and read the slots of an item. See `com.example.itemwright.api.ItemwrightApi`.
 
-## 5. Good to know
+## 6. Good to know
 
 - When you change an item in the file, the ones in players' inventories change too. They keep their damage and the
   enchantments and name a player gave them. Items in chests change when someone takes them out.

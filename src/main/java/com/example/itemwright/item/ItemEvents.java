@@ -2,6 +2,8 @@ package com.example.itemwright.item;
 
 import com.example.itemwright.ItemwrightMod;
 import com.example.itemwright.ModComponents;
+import com.example.itemwright.slots.Slots;
+import com.example.itemwright.slots.Slotting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,28 +22,47 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import javax.annotation.Nullable;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Listens to what happens in the game and passes it on to the skills of the items people hold and wear. Mobs can use them too. */
 @EventBusSubscriber(modid = ItemwrightMod.MODID)
 final class ItemEvents {
     private static final int REFRESH_TICKS = 20;
 
-    /** The items these answers are about. After a reload it's another map, and then we look again. */
-    private static Map<String, ItemDefinition> known = Map.of();
+    /** After a reload this is another number, and then we look again if there are timers. */
+    private static int known = -1;
     private static boolean anyTimers;
 
     /** Skills of everything that's in its own slot right now. */
     private static void fire(LivingEntity user, Trigger trigger, @Nullable LivingEntity other) {
-        if (Items.all().isEmpty()) return;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            ItemDefinition item = CustomItems.definitionOf(user.getItemBySlot(slot));
-            if (item == null || item.slot() != slot) continue;
-            for (ItemSkill skill : item.skills()) {
+            ItemStack stack = user.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
+            // Players' items are looked at every second, but the ones of mobs aren't.
+            if (!(user instanceof Player) && (trigger != Trigger.TIMER || user.tickCount % REFRESH_TICKS == 0)) Slotting.refresh(stack, user.getRandom());
+            List<ItemSkill> skills = skillsOf(stack);
+            if (skills.isEmpty() || slotOf(stack) != slot) continue;
+            for (ItemSkill skill : skills) {
                 if (skill.trigger() != trigger) continue;
                 if (trigger != Trigger.TIMER || user.tickCount % skill.every() == 0) skill.start().apply(user, other);
             }
         }
+    }
+
+    /** Its own, and those of what's in its slots. */
+    private static List<ItemSkill> skillsOf(ItemStack stack) {
+        ItemDefinition item = CustomItems.definitionOf(stack);
+        List<ItemSkill> own = item == null ? List.of() : item.skills(), more = Slotting.skillsOf(stack);
+        if (more.isEmpty()) return own;
+        List<ItemSkill> all = new ArrayList<>(own);
+        all.addAll(more);
+        return all;
+    }
+
+    private static EquipmentSlot slotOf(ItemStack stack) {
+        ItemDefinition item = CustomItems.definitionOf(stack);
+        return item == null ? ItemDefinition.slotOf(stack) : item.slot();
     }
 
     @SubscribeEvent
@@ -64,9 +85,9 @@ final class ItemEvents {
     @SubscribeEvent
     static void onTick(EntityTickEvent.Post event) {
         if (event.getEntity().level().isClientSide || !(event.getEntity() instanceof LivingEntity user) || !user.isAlive()) return;
-        if (known != Items.all()) {
-            known = Items.all();
-            anyTimers = known.values().stream().anyMatch(item -> item.hasSkill(Trigger.TIMER));
+        if (known != Items.generation()) {
+            known = Items.generation();
+            anyTimers = Slotting.hasTimers() || Items.all().values().stream().anyMatch(item -> item.hasSkill(Trigger.TIMER));
         }
         if (anyTimers && !user.isSpectator()) fire(user, Trigger.TIMER, null);
         if (user instanceof Player player && user.tickCount % REFRESH_TICKS == 0) CustomItems.refresh(player);
@@ -76,7 +97,8 @@ final class ItemEvents {
 
     private static boolean isUsable(ItemStack stack) {
         CustomItems.Tag tag = stack.get(ModComponents.ITEM.get());
-        return tag != null && tag.usable();
+        Slots slots = stack.get(ModComponents.SLOTS.get());
+        return tag != null && tag.usable() || slots != null && slots.usable();
     }
 
     /** Runs on both sides. The player's game has to know that the item won't do what it normally does, like being thrown. */
@@ -85,14 +107,13 @@ final class ItemEvents {
         if (!isUsable(event.getItemStack())) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        ItemDefinition item = CustomItems.definitionOf(event.getItemStack());
-        if (event.getLevel().isClientSide || item == null || event.getEntity().isSpectator()) return;
-        use(event.getEntity(), item, event.getItemStack().getHoverName());
+        if (event.getLevel().isClientSide || event.getEntity().isSpectator()) return;
+        use(event.getEntity(), skillsOf(event.getItemStack()), event.getItemStack().getHoverName());
     }
 
-    static void use(Player player, ItemDefinition item, Component name) {
+    private static void use(Player player, List<ItemSkill> skills, Component name) {
         long wait = Long.MAX_VALUE;
-        for (ItemSkill skill : item.skills()) {
+        for (ItemSkill skill : skills) {
             if (skill.trigger() == Trigger.USE) wait = Math.min(wait, skill.start().apply(player, null)); // those that aren't ready do nothing
         }
         if (wait == Long.MAX_VALUE) return;

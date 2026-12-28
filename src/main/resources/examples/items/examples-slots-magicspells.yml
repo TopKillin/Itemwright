@@ -1,0 +1,7 @@
+# For the attunement in attunements/examples-magicspells.yml
+
+storm_rune:
+  item: echo_shard
+  name: "&bStorm Rune"
+  fits: rune
+  gives: { storm: 1 }

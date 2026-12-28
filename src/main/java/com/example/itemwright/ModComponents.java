@@ -1,6 +1,7 @@
 package com.example.itemwright;
 
 import com.example.itemwright.item.CustomItems;
+import com.example.itemwright.slots.Slots;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -16,6 +17,10 @@ public final class ModComponents {
     /** Marks a custom item. */
     public static final Supplier<DataComponentType<CustomItems.Tag>> ITEM = COMPONENTS.registerComponentType("item",
             builder -> builder.persistent(CustomItems.Tag.CODEC).networkSynchronized(CustomItems.Tag.STREAM_CODEC));
+
+    /** The slots of an item and what's in them. Items that aren't ours can have them too. */
+    public static final Supplier<DataComponentType<Slots>> SLOTS = COMPONENTS.registerComponentType("slots",
+            builder -> builder.persistent(Slots.CODEC).networkSynchronized(Slots.STREAM_CODEC));
 
     static {
         // Custom items used to be a part of Mobwright. This way the ones in old worlds are still recognised.

@@ -1,6 +1,7 @@
 package com.example.itemwright.item;
 
 import com.example.itemwright.ModComponents;
+import com.example.itemwright.slots.Slotting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -61,29 +62,31 @@ public final class CustomItems {
         return stack -> ItemStack.isSameItemSameComponents(stack, wanted);
     }
 
-    /** Replaces items that were made from an older version of the file. */
+    /** Replaces items that were made from an older version of the file, and gives items their slots. */
     static void refresh(Player player) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack current = player.getInventory().getItem(i);
             ItemStack updated = updated(current);
             if (updated != current) player.getInventory().setItem(i, updated);
+            Slotting.refresh(updated, player.getRandom());
         }
     }
 
     /** The same stack if there's nothing to change. */
-    static ItemStack updated(ItemStack old) {
+    public static ItemStack updated(ItemStack old) {
         ItemDefinition definition = definitionOf(old);
         if (definition == null || old.get(ModComponents.ITEM.get()).version() == definition.stack().get(ModComponents.ITEM.get()).version()) return old;
         ItemStack result = definition.stack().copyWithCount(old.getCount());
         for (Map.Entry<DataComponentType<?>, Optional<?>> entry : old.getComponentsPatch().entrySet()) {
             DataComponentType<?> type = entry.getKey();
-            if (ItemDefinition.FROM_FILE.contains(type) || type == DataComponents.ENCHANTMENTS || entry.getValue().isEmpty()) continue;
+            if (ItemDefinition.FROM_FILE.contains(type) || type == ModComponents.SLOTS.get() || type == DataComponents.ENCHANTMENTS || entry.getValue().isEmpty()) continue;
             boolean damage = type == DataComponents.DAMAGE;
             if (damage && !result.isDamageableItem()) continue;
             boolean decidedByFile = definition.stack().getComponentsPatch().get(type) != null;
             if (damage || !decidedByFile) copy(type, old.getComponents(), result);
         }
         if (result.isDamageableItem()) result.setDamageValue(Math.min(old.getDamageValue(), result.getMaxDamage() - 1));
+        result.set(ModComponents.SLOTS.get(), Slotting.merged(old.get(ModComponents.SLOTS.get()), result.get(ModComponents.SLOTS.get())));
         // We can't tell which enchantments the player added, so it keeps the best of both.
         ItemEnchantments before = old.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         if (!before.isEmpty()) {

@@ -1,0 +1,31 @@
+# An attunement is what the things in slots add up to. Here you decide what you get for how much of it.
+# Each bonus works on the gear you choose, so the same runes can do something else in a sword than in a helmet.
+
+ember:
+  name: "&6Ember"
+  bonuses:
+    # "each" counts for every point: 3 Ember is 3 more damage.
+    - at: 1
+      gear: weapon
+      each: true
+      stats: { damage: 1 }
+    - at: 1
+      gear: armor
+      each: true
+      stats: { armor: 0.5 }
+    # Only with 4 or more. "text" is shown on the item, also before you have enough.
+    - at: 4
+      gear: weapon
+      text: "&6White-hot: &7faster hits"
+      stats: { attack-speed: 20% }
+
+vigor:
+  name: "&aVigor"
+  bonuses:
+    - at: 1-2
+      text: "&7A little more health"
+      stats: { health: 2 }
+    # From 3 on this one takes the place of the one above.
+    - at: 3
+      text: "&aMuch more health"
+      stats: { health: 6 }
