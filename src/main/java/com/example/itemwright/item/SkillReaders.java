@@ -30,8 +30,8 @@ public final class SkillReaders {
     /** @param acting true while a skill of this kind, used by this creature, is doing its thing */
     private record Kind(Reader reader, Predicate<LivingEntity> acting) {}
 
-    /** Which mod brings which option, to explain why something doesn't work. */
-    private static final Map<String, String> MODS = Map.of("spell", "MagicSpells", "do", "Mobwright");
+    /** Which mod brings which option, to explain why something doesn't work. {@code pull} is ours, see {@link Pull}. */
+    private static final Map<String, String> MODS = Map.of("spell", "Spellwright", "do", "Mobwright", "pull", "Itemwright");
     /** Mods start at the same time, each on its own thread, so two can add theirs at the same moment. */
     private static final Map<String, Kind> KINDS = new ConcurrentHashMap<>();
 
@@ -77,8 +77,8 @@ public final class SkillReaders {
         else if (node.has("every")) node.error("'every' only works with when: timer");
 
         List<String> used = MODS.keySet().stream().filter(node::has).sorted().toList();
-        if (used.isEmpty()) node.error("this skill does nothing. Add 'spell:' (needs MagicSpells) or 'do:' (needs Mobwright)");
-        else if (used.size() > 1) node.error("use either 'spell' or 'do'. Make two skills to have both");
+        if (used.isEmpty()) node.error("this skill does nothing. Add 'spell:' (needs Spellwright), 'do:' (needs Mobwright) or 'pull:'");
+        else if (used.size() > 1) node.error("use only one of 'spell', 'do' and 'pull'. Make two skills to have both");
         if (node.problems().errorCount() > before) return null;
 
         Kind kind = KINDS.get(used.getFirst());

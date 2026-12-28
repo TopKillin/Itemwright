@@ -1,0 +1,7 @@
+# Every fishing rod gets one of these slots, also rods from other mods. Don't want that? Delete the four files called
+# examples-runes.yml (in slots, attunements, items and forges). They don't come back.
+
+rod_rune:
+  name: "&dRod rune slot"
+  items:
+    rod: 1

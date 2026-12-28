@@ -1,0 +1,8 @@
+# How to make the runes. Without "needs" and "around", every forge can do this, whatever stands around it.
+
+runes:
+  name: "&dRunes"
+  crafts:
+    - gives: force_pull_rune
+      items: { amethyst_shard: 4, ender_pearl: 1 }
+      time: 5

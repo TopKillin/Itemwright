@@ -384,7 +384,7 @@ class ForgeTest {
     void examplesAndReadmeHaveNoProblems() throws Exception {
         ItemwrightMod.prepareFolder(folder.resolve("examples"), folder.resolve("nothing"), false, false);
         assertEquals(List.of(), game.call(level -> ItemwrightApi.reload(game.server(), folder.resolve("examples"))));
-        assertEquals(2, Forges.kinds().size());
+        assertEquals(3, Forges.kinds().size());
 
         String readme = Files.readString(Path.of("../../README.md")).replace("\r", "");
         String section = readme.substring(readme.indexOf("## 5. The forge"), readme.indexOf("## 6."));

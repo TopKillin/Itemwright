@@ -5,7 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.function.BiFunction;
 
 /**
- * Something an item does. Itemwright only knows when. What happens is up to another mod: MagicSpells for {@code spell:},
+ * Something an item does. Itemwright only knows when. What happens is up to another mod: Spellwright for {@code spell:},
  * Mobwright for {@code do:}.
  *
  * @param every ticks between two times (only used by TIMER)

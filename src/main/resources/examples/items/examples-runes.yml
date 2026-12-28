@@ -1,0 +1,9 @@
+# Hold it with your mouse in the inventory and right-click a fishing rod with it.
+
+force_pull_rune:
+  item: amethyst_shard
+  name: "&dForce Pull Rune"
+  lore: "&7Goes in a fishing rod."
+  glow: true
+  fits: rod_rune
+  gives: { force_pull: 1 }

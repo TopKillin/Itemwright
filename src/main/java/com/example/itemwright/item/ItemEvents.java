@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -104,11 +105,23 @@ final class ItemEvents {
     /** Runs on both sides. The player's game has to know that the item won't do what it normally does, like being thrown. */
     @SubscribeEvent
     static void onUse(PlayerInteractEvent.RightClickItem event) {
-        if (!isUsable(event.getItemStack())) return;
+        if (!isUsable(event.getItemStack())) {
+            if (!event.getLevel().isClientSide) reelIn(event.getEntity(), event.getItemStack());
+            return;
+        }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getLevel().isClientSide || event.getEntity().isSpectator()) return;
         use(event.getEntity(), skillsOf(event.getItemStack()), event.getItemStack().getHoverName());
+    }
+
+    /** The line is still out now. The game pulls it in right after this. */
+    private static void reelIn(Player player, ItemStack rod) {
+        if (!(rod.getItem() instanceof FishingRodItem) || player.fishing == null) return;
+        if (!(player.fishing.getHookedIn() instanceof LivingEntity caught) || !caught.isAlive()) return;
+        for (ItemSkill skill : skillsOf(rod)) {
+            if (skill.trigger() == Trigger.HOOK) skill.start().apply(player, caught);
+        }
     }
 
     private static void use(Player player, List<ItemSkill> skills, Component name) {

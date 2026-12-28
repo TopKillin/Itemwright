@@ -1,6 +1,7 @@
 package com.example.itemwright;
 
 import com.example.itemwright.forge.Forges;
+import com.example.itemwright.item.Pull;
 import com.example.itemwright.link.MagicSpellsLink;
 import com.example.itemwright.network.ForgeOptionsPayload;
 import com.example.itemwright.network.ItemListPayload;
@@ -30,7 +31,7 @@ import java.util.stream.Stream;
  *  - slots/    slots in items, what fits in them and what that does
  *  - forge/    the forge: which blocks belong around it, and what it makes
  *  - api/      what other mods can use
- *  - link/     working together with the MagicSpells mod
+ *  - link/     working together with the Spellwright mod
  *  - config/   reading YAML files with good error messages
  *  - network/  telling players' games which items there are
  *  - client/   the page in the creative menu
@@ -49,6 +50,7 @@ public class ItemwrightMod {
         Forges.register(modEventBus);
         ModTabs.TABS.register(modEventBus);
         modEventBus.addListener(ItemwrightMod::registerPayloads);
+        Pull.start();
         MagicSpellsLink.start();
         prepareFolder(folder(), FMLPaths.CONFIGDIR.get().resolve("mobwright/items"),
                 ModList.get().isLoaded("magicspells"), ModList.get().isLoaded("mobwright"));
@@ -85,6 +87,15 @@ public class ItemwrightMod {
                 copyExample(folder, "items/examples-forge.yml");
                 copyExample(folder, "slots/examples-forge.yml");
                 copyExample(folder, spells ? "attunements/examples-forge-magicspells.yml" : "attunements/examples-forge.yml");
+            }
+            // These came later. The note says you had them, so they don't come back after you delete them.
+            Path had = folder.resolve(".examples");
+            if (!Files.exists(had)) {
+                copyExample(folder, "slots/examples-runes.yml");
+                copyExample(folder, "attunements/examples-runes.yml");
+                copyExample(folder, "items/examples-runes.yml");
+                copyExample(folder, "forges/examples-runes.yml");
+                Files.writeString(had, "Itemwright put examples-runes.yml in these folders. With this file here, it won't do that again.\n");
             }
             if (!slots) return;
             copyExample(folder, "slots/examples.yml");

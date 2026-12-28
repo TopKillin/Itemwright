@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ElytraItem;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MaceItem;
@@ -31,7 +32,7 @@ import java.util.Set;
 public final class Gear {
     /** The words that work for items of the game and of other mods. Your own items can have any word, with {@code gear:}. */
     static final List<String> WORDS = List.of("weapon", "sword", "axe", "bow", "crossbow", "trident", "mace",
-            "tool", "pickaxe", "shovel", "hoe", "armor", "helmet", "chestplate", "leggings", "boots", "shield", "elytra");
+            "tool", "pickaxe", "shovel", "hoe", "armor", "helmet", "chestplate", "leggings", "boots", "shield", "elytra", "rod");
 
     /** The words for this item. On a player's own game, the words of custom items aren't known. */
     public static Set<String> wordsOf(ItemStack stack) {
@@ -49,6 +50,7 @@ public final class Gear {
         if (item instanceof TridentItem) words.addAll(List.of("trident", "weapon"));
         if (item instanceof MaceItem) words.addAll(List.of("mace", "weapon"));
         if (item instanceof ShieldItem) words.add("shield");
+        if (item instanceof FishingRodItem) words.add("rod");
         if (item instanceof ElytraItem) words.add("elytra");
         else {
             EquipmentSlot slot = ItemDefinition.slotOf(stack);

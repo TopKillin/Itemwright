@@ -2,6 +2,7 @@ package com.example.itemwright;
 
 import com.example.itemwright.api.ItemwrightApi;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -57,6 +58,17 @@ public record TestServer(MinecraftServer server, Path folder) {
             level.addNewPlayer(player);
             return player;
         });
+    }
+
+    /** Loads the chunk there, and waits until things in it move. Loading takes real time, and the ticks go very fast. */
+    public void wake(Vec3 spot) {
+        BlockPos at = BlockPos.containing(spot);
+        run(level -> level.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true));
+        long giveUp = System.currentTimeMillis() + 20_000;
+        while (!call(level -> level.isPositionEntityTicking(at))) {
+            if (System.currentTimeMillis() > giveUp) throw new AssertionError("the chunk doesn't load");
+            ticks(1);
+        }
     }
 
     /** Removes every mob, item and player. */

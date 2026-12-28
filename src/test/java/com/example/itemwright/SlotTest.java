@@ -84,7 +84,7 @@ class SlotTest {
     @BeforeEach
     void setUp(MinecraftServer server) {
         game = new TestServer(server, folder);
-        game.run(level -> level.setChunkForced(0, 0, true));
+        game.wake(SPOT);
         ItemwrightApi.addSkills("do", (item, number, file, where, skill, problem) -> (user, other) -> {
             done.add(item + "#" + number);
             return 0L;
@@ -295,12 +295,12 @@ class SlotTest {
     void examplesAndReadmeHaveNoProblems() throws Exception {
         ItemwrightMod.prepareFolder(folder.resolve("examples"), folder.resolve("nothing"), false, false);
         assertEquals(List.of(), game.call(level -> ItemwrightApi.reload(game.server(), folder.resolve("examples"))));
-        assertEquals(5, Slotting.attunements().size());
+        assertEquals(6, Slotting.attunements().size());
         // What an older version made is kept, and only the slots are added.
         Files.createDirectories(folder.resolve("older/items"));
         ItemwrightMod.prepareFolder(folder.resolve("older"), folder.resolve("nothing"), true, true);
         try (Stream<Path> files = Files.list(folder.resolve("older/items"))) {
-            assertEquals(Set.of("examples-slots.yml", "examples-slots-magicspells.yml", "examples-forge.yml"), files.map(file -> file.getFileName().toString()).collect(Collectors.toSet()));
+            assertEquals(Set.of("examples-slots.yml", "examples-slots-magicspells.yml", "examples-forge.yml", "examples-runes.yml"), files.map(file -> file.getFileName().toString()).collect(Collectors.toSet()));
         }
 
         String readme = Files.readString(Path.of("../../README.md")).replace("\r", "");
@@ -308,6 +308,47 @@ class SlotTest {
         List<String> texts = Stream.of(blocks).skip(1).map(block -> block.substring(0, block.indexOf("```"))).toList();
         List<String> problems = load(texts.get(0), texts.get(1), texts.get(2));
         assertEquals(1, problems.size(), problems.toString());
-        assertTrue(problems.getFirst().contains("MagicSpells mod"));
+        assertTrue(problems.getFirst().contains("Spellwright mod"));
+    }
+
+    @Test
+    void theForcePullRuneIsReadyToUse() throws Exception {
+        ItemwrightMod.prepareFolder(folder.resolve("new"), folder.resolve("nothing"), false, false);
+        assertEquals(List.of(), game.call(level -> ItemwrightApi.reload(game.server(), folder.resolve("new"))));
+        ServerPlayer player = game.addPlayer(SPOT);
+        for (double distance : new double[]{6, 12, 25}) {
+            game.wake(SPOT.add(distance, 0, 0));
+            Mob husk = game.call(level -> {
+                Mob mob = EntityType.HUSK.create(level);
+                mob.moveTo(SPOT.add(distance, 0, 0));
+                mob.setSilent(true);
+                mob.goalSelector.removeAllGoals(goal -> true);
+                mob.targetSelector.removeAllGoals(goal -> true);
+                level.addFreshEntity(mob);
+                return mob;
+            });
+            game.ticks(5);
+            game.run(level -> {
+                ItemStack rod = held(player, new ItemStack(net.minecraft.world.item.Items.FISHING_ROD));
+                assertEquals(Map.of("rod_rune", 1), ItemwrightApi.slots(rod));
+                CommonHooks.onItemRightClick(player, InteractionHand.MAIN_HAND); // nothing on the hook
+                assertTrue(click(player, ItemwrightApi.create("force_pull_rune")).isEmpty());
+                assertEquals(Map.of("force_pull", 1), ItemwrightApi.attunements(rod));
+                var hook = new net.minecraft.world.entity.projectile.FishingHook(player, level, 0, 0);
+                level.addFreshEntity(hook);
+                net.neoforged.fml.util.ObfuscationReflectionHelper.setPrivateValue(net.minecraft.world.entity.projectile.FishingHook.class, hook, husk, "hookedIn");
+                assertSame(hook, player.fishing);
+                assertNull(CommonHooks.onItemRightClick(player, InteractionHand.MAIN_HAND), "the rod still does its own thing");
+                hook.discard();
+            });
+            game.ticks(45);
+            double left = husk.position().distanceTo(player.position());
+            assertTrue(left < 4, distance + " blocks away, now " + left);
+            game.run(level -> husk.discard());
+        }
+        // Deleted files stay away.
+        Files.delete(folder.resolve("new/items/examples-runes.yml"));
+        ItemwrightMod.prepareFolder(folder.resolve("new"), folder.resolve("nothing"), false, false);
+        assertFalse(Files.exists(folder.resolve("new/items/examples-runes.yml")));
     }
 }

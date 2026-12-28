@@ -8,14 +8,17 @@ Make your own items for Minecraft 1.21.1 in simple text files: names, stats, enc
 - Skills when you use the item, hit, get hurt, kill, eat, or every few seconds
 - Change an item in its file, and the ones players already have change too
 
-**New in this version: the forge**
+**New in this version: fishing rods**
 
-- A new block, made from a blast furnace and an anvil
-- Craft in its 3x3 grid, wait while it heats, and then add runes or other things on the anvil
-- Like with an enchanting table, the blocks around it matter, and you choose which: stone and lava can make it one kind of forge, redstone blocks another
-- How strong the forge is can decide how many slots an item gets
-- The anvil can also change items you have already, like a weapon that eats a fruit
-- The first start adds two example forges. They're explained in the README
+- **Force Pull Rune**, ready to use: put it in any fishing rod, hook a mob and reel in, and it flies to you. Make it in any forge from 4 amethyst shards and an ender pearl
+- Every fishing rod now has a slot for it. The files are called `examples-runes.yml`. Delete those four if you don't want this
+- Skills can wait for `when: hook`, and `pull: 1` works without any other mod
+- Attunements can ask for `gear: rod`
+
+**The forge**
+
+- A block made from a blast furnace and an anvil. Craft in its 3x3 grid, wait while it heats, and then add runes or other things on the anvil
+- The blocks around it matter, and you choose which
 
 **Slots**
 
@@ -25,7 +28,7 @@ Make your own items for Minecraft 1.21.1 in simple text files: names, stats, enc
 - Gear and gems from the game and other mods can join in
 - The first start adds examples. Slots are explained in the README
 
-**Optional mods:** With MagicSpells 0.1.0-beta.7 or newer, items can cast spells and spells can make your items. With [Mobwright](https://github.com/TopKillin/Mobwright) 0.1.0-beta.6 or newer, mobs can drop, wear and trade your items, and items can use its skills.
+**Optional mods:** With Spellwright 0.1.0-beta.7 or newer (it was called MagicSpells before beta.8), items can cast spells and spells can make your items. With [Mobwright](https://github.com/TopKillin/Mobwright) 0.1.0-beta.6 or newer, mobs can drop, wear and trade your items, and items can use its skills.
 
 **Made items with an older Mobwright?** The first start copies your files from `config/mobwright/items` to `config/itemwright/items`, and items in your worlds keep working.
 

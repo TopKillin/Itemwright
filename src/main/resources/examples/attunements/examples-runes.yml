@@ -1,0 +1,10 @@
+# Hook a mob with a fishing rod that has this in it, and reel in.
+# The same rune can do something else in other gear: add a bonus with another "gear" here, and more slots under "fits" at the item.
+
+force_pull:
+  name: "&dForce Pull"
+  bonuses:
+    - gear: rod
+      text: "&dReel in a mob to pull it to you"
+      skills:
+        - { when: hook, pull: 1 }       # 1: all the way to you. 0.5: about half

@@ -25,10 +25,10 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 
 /**
- * Items that cast spells from the MagicSpells mod: {@code spell: fireball}.
+ * Items that cast spells from the Spellwright mod: {@code spell: fireball}.
  *
  * This looks up the other mod's code by name while the game runs ("reflection") instead of importing it. That way
- * Itemwright can be built and played without MagicSpells. If that mod renames one of the things used here, the link
+ * Itemwright can be built and played without Spellwright. If that mod renames one of the things used here, the link
  * switches itself off and says so in the log.
  */
 public final class MagicSpellsLink {
@@ -67,16 +67,16 @@ public final class MagicSpellsLink {
         }
     }
 
-    /** Does nothing without MagicSpells. */
+    /** Does nothing without Spellwright. */
     public static void start() {
         if (!ModList.get().isLoaded("magicspells")) return;
         try {
             MagicSpellsLink link = new MagicSpellsLink();
             SkillReaders.add("spell", link::read, link::isActing);
             NeoForge.EVENT_BUS.register(link);
-            ItemwrightMod.LOGGER.info("Found MagicSpells: items can use 'spell'");
+            ItemwrightMod.LOGGER.info("Found Spellwright: items can use 'spell'");
         } catch (ReflectiveOperationException | LinkageError e) {
-            ItemwrightMod.LOGGER.error("MagicSpells is installed, but this version doesn't work with items", e);
+            ItemwrightMod.LOGGER.error("Spellwright is installed, but this version doesn't work with items", e);
         }
     }
 
@@ -94,7 +94,7 @@ public final class MagicSpellsLink {
         // Without any wait, a spell that hurts someone with an item like this could go back and forth forever.
         int cooldown = Math.max(1, SkillReaders.ticks(node.number("cooldown", 0.5, 0, 86400)));
         String usual = switch (trigger) {
-            case ATTACK, HURT -> "other";
+            case ATTACK, HURT, HOOK -> "other";
             case USE -> "aim";
             case KILL, CONSUME, TIMER -> "self";
         };
@@ -135,7 +135,7 @@ public final class MagicSpellsLink {
         // "hard" is how players cast: it takes mana and waits for the spell's own cooldown. "partial" is just the spell.
         String options = "mode=" + (cost ? "hard" : "partial");
         // "Instant" spells happen around the caster or go where they look. With a target, a missile would start at its feet.
-        // (In MagicSpells' code a "targeted" spell is a kind of instant spell, but those do need the target.)
+        // (In Spellwright' code a "targeted" spell is a kind of instant spell, but those do need the target.)
         if (instantSpell.isInstance(spell) && !targetedSpell.isInstance(spell)) options += ";targeting=none";
         LivingEntity before = casting;
         casting = caster;
@@ -169,7 +169,7 @@ public final class MagicSpellsLink {
         try {
             return method.invoke(on, arguments);
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("MagicSpells had a problem in " + method.getName(), e);
+            throw new IllegalStateException("Spellwright had a problem in " + method.getName(), e);
         }
     }
 }

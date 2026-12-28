@@ -254,9 +254,9 @@ class ItemTest {
         assertProblem("a:\n  item: stick\n  enchantments: { sharpnes: 1 }\n", "Did you mean 'sharpness'");
         assertProblem("a:\n  item: stick\n  stats: { damge: 1 }\n", "Did you mean 'damage'");
         assertProblem("a:\n  item: stick\n  nam: x\n", "Did you mean 'name'");
-        assertProblem("a:\n  item: stick\n  skills: [ { when: death, do: [ x ] } ]\n", "use, consume");
+        assertProblem("a:\n  item: stick\n  skills: [ { when: death, do: [ x ] } ]\n", "use, hook, consume");
         assertProblem("a:\n  item: stick\n  skills: [ { when: use } ]\n", "Add 'spell:'");
-        assertProblem("a:\n  item: stick\n  skills: [ { when: use, do: x, spell: y } ]\n", "either 'spell' or 'do'");
+        assertProblem("a:\n  item: stick\n  skills: [ { when: use, do: x, spell: y } ]\n", "only one of 'spell', 'do' and 'pull'");
         assertProblem("a:\n  item: stick\n  skills: [ { when: timer, do: x } ]\n", "'every' is missing");
         assertProblem("a:\n  item: stick\n  skills: [ { when: consume, do: [ x ] } ]\n", "can't eat");
         assertProblem("bread:\n  item: stick\n", "already a normal item");

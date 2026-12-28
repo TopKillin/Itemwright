@@ -9,7 +9,7 @@ It works by itself, and gets better with these:
 
 | Mod | What you get |
 |---|---|
-| **MagicSpells** 0.1.0-beta.7 or newer | Items can cast spells (`spell: fireball`), and spells can make your items |
+| **Spellwright** 0.1.0-beta.7 or newer (it was called MagicSpells before beta.8) | Items can cast spells (`spell: fireball`), and spells can make your items |
 | **Mobwright** 0.1.0-beta.6 or newer | Mobs can drop, wear and trade your items, and items can use Mobwright's skills (`do: ...`) |
 
 ## 1. Your first item
@@ -66,7 +66,7 @@ others you write what is added: a player has 20 health and 0.1 speed. `speed: 10
 
 ## 3. Skills
 
-A skill says **when** something happens, and then either a spell or a list of things to do.
+A skill says **when** something happens, and then a spell, a list of things to do, or `pull`.
 
 | `when` | |
 |---|---|
@@ -74,12 +74,13 @@ A skill says **when** something happens, and then either a spell or a list of th
 | `attack` | You damaged something |
 | `hurt` | You took damage and survived |
 | `kill` | You killed something |
+| `hook` | You reeled in a mob or player with this fishing rod. It still works as a normal rod |
 | `consume` | You ate or drank it |
 | `timer` | Again and again, with `every: 5` for every 5 seconds |
 
 The item has to be where it belongs: a sword in your hand, a helmet on your head. Mobs that hold or wear it use its skills too.
 
-### Spells (needs MagicSpells)
+### Spells (needs Spellwright)
 
 ```yaml
 storm_axe:
@@ -94,13 +95,18 @@ storm_axe:
 | Option | Meaning |
 |---|---|
 | `spell` | The name of any spell, also your own from the Spell Forge. The player doesn't have to know it |
-| `target` | `aim`: where you look. `self`: you. `other`: who you hit, or who hit you. Normally `aim` for `use`, `other` for `attack` and `hurt`, and `self` for the rest |
+| `target` | `aim`: where you look. `self`: you. `other`: who you hit, or who hit you. Normally `aim` for `use`, `other` for `attack`, `hurt` and `hook`, and `self` for the rest |
 | `chance` | How likely it is (100%) |
 | `cooldown` | Seconds before it can happen again (0.5). For `use`, the time left shows above your hotbar |
 | `power` | How strong the spell is (1) |
 | `cost` | `true`: it takes what the spell normally costs, and the spell's own cooldown counts too. Otherwise it's free |
 
 A spell that protects or heals you needs `target: self` with `when: hurt`, or it helps whoever hit you.
+
+### Pull (needs no other mod)
+
+`- { when: hook, pull: 1 }` brings whoever you hooked to you. With `pull: 0.5` they come about half way. It also works with
+`attack` and `hurt`, and with `chance` and `cooldown`. Something that can't be knocked back can't be pulled either.
 
 ### Mobwright skills (needs Mobwright)
 
@@ -181,7 +187,7 @@ So four small ones do the same as a great one, and in armor they do something el
 | Option of a bonus | Meaning |
 |---|---|
 | `at` | How much of the attunement it takes. `4` is 4 or more. `2-3` stops at 3, for when something better takes its place |
-| `gear` | Where it works, or a list. A word: `weapon` (`sword`, `axe`, `bow`, `crossbow`, `trident`, `mace`), `tool` (`pickaxe`, `axe`, `shovel`, `hoe`), `armor` (`helmet`, `chestplate`, `leggings`, `boots`), `shield`, `elytra`, or one of your own. Or an item, or a tag like `"#minecraft:swords"`. Without it: everywhere |
+| `gear` | Where it works, or a list. A word: `weapon` (`sword`, `axe`, `bow`, `crossbow`, `trident`, `mace`), `tool` (`pickaxe`, `axe`, `shovel`, `hoe`), `armor` (`helmet`, `chestplate`, `leggings`, `boots`), `shield`, `elytra`, `rod` (fishing rods), or one of your own. Or an item, or a tag like `"#minecraft:swords"`. Without it: everywhere |
 | `needs` | Other attunements it also takes: `{ frost: 2 }` |
 | `text` | A line on the item. It's gray as long as you don't have enough |
 | `stats` | Like the stats of an item, but always added to what's there |
@@ -189,6 +195,10 @@ So four small ones do the same as a great one, and in armor they do something el
 | `skills` | Like the skills of an item |
 
 With `by-hand: false` at a kind of slot, only [the forge](#5-the-forge) can put things in it.
+
+**Force Pull** is a rune that's ready to use: every fishing rod has a slot for it. Make one in any [forge](#5-the-forge) from 4
+amethyst shards and an ender pearl, put it in the rod, hook a mob and reel in. It's in the files called `examples-runes.yml`.
+Delete those four if you don't want it.
 
 **Items that aren't yours**, from the game or other mods, are written at the kind of slot:
 
@@ -337,7 +347,7 @@ One spot can be more than one forge at the same time.
 
 - **Mobwright:** use the id everywhere an item is asked for: drops, equipment, `give`, trades. If one of your items has the same
   id as something else, write `itemwright:thunder_axe`. Type `/mobwright reload` if you added a new item.
-- **MagicSpells:** write `itemwright:thunder_axe` everywhere an item is asked for. For a spell that makes one, use
+- **Spellwright:** write `itemwright:thunder_axe` everywhere an item is asked for. For a spell that makes one, use
   *Give item* in the Spell Forge (your items are in its list), or `.instant.ConjureSpell` in a file:
 
   ```yaml

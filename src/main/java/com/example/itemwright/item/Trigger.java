@@ -14,6 +14,8 @@ public enum Trigger {
     KILL,
     /** A player right-clicked with it. */
     USE,
+    /** A player reeled in someone who was on the hook of this fishing rod. */
+    HOOK,
     /** It was eaten or drunk. */
     CONSUME,
     /** Again and again, every few seconds. */
