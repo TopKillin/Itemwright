@@ -34,7 +34,7 @@ public final class Gear {
             "tool", "pickaxe", "shovel", "hoe", "armor", "helmet", "chestplate", "leggings", "boots", "shield", "elytra");
 
     /** The words for this item. On a player's own game, the words of custom items aren't known. */
-    static Set<String> wordsOf(ItemStack stack) {
+    public static Set<String> wordsOf(ItemStack stack) {
         ItemDefinition custom = CustomItems.definitionOf(stack);
         if (custom != null && !custom.options().gear().isEmpty()) return custom.options().gear();
         Set<String> words = new HashSet<>();
@@ -65,7 +65,7 @@ public final class Gear {
     }
 
     /** How well an entry from a file fits this item: 3 for exactly this item, 2 for a tag, 1 for a word, and 0 if it doesn't. */
-    static int match(String entry, ItemStack stack, Set<String> words) {
+    public static int match(String entry, ItemStack stack, Set<String> words) {
         if (entry.startsWith("#")) {
             ResourceLocation tag = ResourceLocation.tryParse(entry.substring(1));
             return tag != null && stack.is(TagKey.create(Registries.ITEM, tag)) ? 2 : 0;
@@ -78,7 +78,7 @@ public final class Gear {
     }
 
     /** Warns about something that doesn't exist. Only call this when everything is loaded. */
-    static void check(ConfigNode node, String entry, boolean words) {
+    public static void check(ConfigNode node, String entry, boolean words) {
         Set<String> ours = new HashSet<>(Items.all().keySet());
         if (words) {
             ours.addAll(WORDS);

@@ -1,6 +1,6 @@
 # Itemwright (NeoForge 1.21.1)
 
-Make your own items: names, stats, enchantments, food, skills, and slots for runes, gems or anything else. Items are simple text files. No Java needed.
+Make your own items: names, stats, enchantments, food, skills, slots for runes, gems or anything else, and a forge to make them in. Items are simple text files. No Java needed.
 
 You need Minecraft 1.21.1 with [NeoForge](https://neoforged.net) 21.1.150 or newer. Put the jar in your `mods` folder. On a
 server, the server and every player need the same version.
@@ -188,6 +188,8 @@ So four small ones do the same as a great one, and in armor they do something el
 | `each` | `true`: the stats count once for every point |
 | `skills` | Like the skills of an item |
 
+With `by-hand: false` at a kind of slot, only [the forge](#5-the-forge) can put things in it.
+
 **Items that aren't yours**, from the game or other mods, are written at the kind of slot:
 
 ```yaml
@@ -205,7 +207,133 @@ Gear gets its slots when it's in a player's inventory. Everything that can't be 
 `when: use` in a slot, right-clicking doesn't do the normal thing of that item any more, so a bow can't shoot. Two damaged
 items crafted into one lose what was in their slots; an anvil keeps the ones of the first.
 
-## 5. Using your items in other mods
+## 5. The forge
+
+The forge makes your items in three steps. **Crafting it:** a blast furnace and an anvil, anywhere in the crafting grid.
+
+1. **Craft:** put things in its 3x3 grid. Click something in the list to see what goes where.
+2. **Heat:** wait, like with a furnace. It goes on when you close the window.
+3. **Anvil:** the result lands on the anvil, in the big slot. Put runes or other things in the four slots next to it, and
+   choose what to do from the list. You can also put something there that you already have.
+
+Like with an enchanting table, the blocks around it matter. You choose which ones, so it can be a different forge in every
+world. Without the right blocks, the list shows what you could build. Point at something in the list to see what it needs.
+
+Forges are in `config/itemwright/forges/`:
+
+```yaml
+blood_forge:
+  name: "&4Blood Forge"
+  needs: { stone: 8, lava: 2 }        # nothing works without these
+  around: { stone: 1, lava: 4 }       # how much power every block gives
+  particle: flame
+  crafts:
+    - gives: blood_blade
+      grid:
+        - [ none, redstone_block, none ]
+        - [ none, redstone_block, none ]
+        - [ none, blaze_rod, none ]
+      power: 16
+      time: 10
+      slots: { blood: 1-3 }           # luck decides how many
+    - gives: blood_drop
+      items: { redstone: 4, ghast_tear: 1 }
+      time: 5
+```
+
+The rest is like in the chapter about slots. A slot in `slots/`, what it does in `attunements/`, and the things in `items/`:
+
+```yaml
+blood:
+  name: "&4Blood slot"
+  by-hand: false          # only a forge can fill it
+
+fruit:
+  name: "&cFruit slot"
+  by-hand: false
+```
+
+```yaml
+blood:
+  bonuses:
+    - { each: true, stats: { damage: 1 } }
+
+flame:
+  bonuses:
+    - { text: "&6Hits harder", stats: { damage: 4 } }
+```
+
+```yaml
+blood_blade:
+  item: iron_sword
+  name: "&4Blood Blade"
+
+blood_drop:
+  item: redstone
+  name: "&4Blood Drop"
+  fits: blood
+  gives: { blood: 1 }
+
+flame_fruit:
+  item: apple
+  name: "&6Flame Fruit"
+  gear: magic_fruit
+  fits: fruit
+  gives: { flame: 1 }
+```
+
+Now the forge makes a Blood Blade, and on the anvil you put Blood Drops in its slots. That last part needs no extra lines: every
+forge can fill the slots of an item.
+
+**Changing items on the anvil.** With `anvil` a forge can do more, like letting any weapon eat a fruit:
+
+```yaml
+fruit_forge:
+  name: "&cFruit Forge"
+  around: { redstone_block: 1 }
+  anvil:
+    - name: "&cEat the fruit"
+      item: weapon
+      with: { magic_fruit: 1, gold_ingot: 4 }     # the word is from "gear:", so one line works for all your fruits
+      power: 8
+      levels: 5
+      slots: { fruit: 1 }             # the weapon gets room for one fruit
+      puts-in: fruit                  # and the fruit goes in there
+```
+
+| Option of a forge | Meaning |
+|---|---|
+| `around` | How much power each block gives. A block, or a tag like `"#minecraft:logs"` |
+| `needs` | How many of these have to be there before it works at all. Without `needs` and `around`, every forge can do this |
+| `particle` | What flies from the blocks to the forge, like `flame`. Normally the letters of an enchanting table |
+| `crafts` | What it makes from the grid |
+| `anvil` | What it can do on the anvil, besides filling slots |
+
+| Option under `crafts` | Meaning |
+|---|---|
+| `gives`, `amount` | What you get, and how many. It can be yours, from the game or from another mod |
+| `grid` | At most 3 rows of 3, with `none` for an empty place. Something smaller can lie anywhere in the grid |
+| `items` | Instead of `grid`: these, anywhere. `{ redstone: 16 }` is a stack of 16 |
+| `time` | How many seconds it takes (10) |
+| `power` | How much power it needs. With the same things written twice, the best one you have enough power for counts |
+| `slots` | How many slots it gets. With `1-3` that's luck |
+| `name` | What it's called in the list |
+
+| Option under `anvil` | Meaning |
+|---|---|
+| `item` | What has to lie on the anvil, or a list. Like `gear` of an attunement: a word, an item or a tag. The only one you always need |
+| `with` | What it costs. At most 4 different things |
+| `power`, `levels` | How much power it needs, and how many of your levels it costs |
+| `gives` | The item turns into this one. It keeps its enchantments, its name from an anvil and what's in its slots, and it's as good as new |
+| `slots` | How many slots it has afterwards. With `1-3` that's luck, but it's always at least one more than before |
+| `puts-in` | What it cost isn't gone, but goes in slots of this kind. It has to fit there |
+| `name` | What it's called in the list |
+
+In all of these you can write your own words from `gear:` too. Blocks count up to 2 blocks away to every side, from the floor
+under the forge to one block above it. Nothing has to stay empty in between. Flowing lava and water don't count, only sources.
+One spot can be more than one forge at the same time.
+
+## 6. Using your items in other mods
 
 - **Mobwright:** use the id everywhere an item is asked for: drops, equipment, `give`, trades. If one of your items has the same
   id as something else, write `itemwright:thunder_axe`. Type `/mobwright reload` if you added a new item.
@@ -222,9 +350,9 @@ items crafted into one lose what was in their slots; an anvil keeps the ones of 
       - othermod:ruby 1-3
   ```
 
-- **Forging and other mods:** `setSlots`, `slots` and `attunements` in the API change and read the slots of an item. See `com.example.itemwright.api.ItemwrightApi`.
+- **Other mods:** `setSlots`, `slots` and `attunements` in the API change and read the slots of an item. See `com.example.itemwright.api.ItemwrightApi`.
 
-## 6. Good to know
+## 7. Good to know
 
 - When you change an item in the file, the ones in players' inventories change too. They keep their damage and the
   enchantments and name a player gave them. Items in chests change when someone takes them out.

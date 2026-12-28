@@ -295,16 +295,16 @@ class SlotTest {
     void examplesAndReadmeHaveNoProblems() throws Exception {
         ItemwrightMod.prepareFolder(folder.resolve("examples"), folder.resolve("nothing"), false, false);
         assertEquals(List.of(), game.call(level -> ItemwrightApi.reload(game.server(), folder.resolve("examples"))));
-        assertEquals(2, Slotting.attunements().size());
+        assertEquals(5, Slotting.attunements().size());
         // What an older version made is kept, and only the slots are added.
         Files.createDirectories(folder.resolve("older/items"));
         ItemwrightMod.prepareFolder(folder.resolve("older"), folder.resolve("nothing"), true, true);
         try (Stream<Path> files = Files.list(folder.resolve("older/items"))) {
-            assertEquals(Set.of("examples-slots.yml", "examples-slots-magicspells.yml"), files.map(file -> file.getFileName().toString()).collect(Collectors.toSet()));
+            assertEquals(Set.of("examples-slots.yml", "examples-slots-magicspells.yml", "examples-forge.yml"), files.map(file -> file.getFileName().toString()).collect(Collectors.toSet()));
         }
 
         String readme = Files.readString(Path.of("../../README.md")).replace("\r", "");
-        String[] blocks = readme.substring(readme.indexOf("## 4. Slots")).split("```yaml\n");
+        String[] blocks = readme.substring(readme.indexOf("## 4. Slots"), readme.indexOf("## 5.")).split("```yaml\n");
         List<String> texts = Stream.of(blocks).skip(1).map(block -> block.substring(0, block.indexOf("```"))).toList();
         List<String> problems = load(texts.get(0), texts.get(1), texts.get(2));
         assertEquals(1, problems.size(), problems.toString());

@@ -12,12 +12,13 @@ import java.util.Map;
  * One kind of slot from config/itemwright/slots, like "rune" or "gem".
  *
  * @param name  what an empty slot is called
+ * @param byHand you can put things in by right-clicking. Otherwise only a forge can
  * @param items items that aren't from Itemwright but do get slots of this kind, and how many. See {@link Gear#match}
  * @param fits  items that aren't from Itemwright but do fit in here, and how much of which attunement they give
  */
-public record SlotKind(String id, String file, int fingerprint, Component name, Map<String, Range> items, Map<String, Map<String, Integer>> fits) {
+public record SlotKind(String id, String file, int fingerprint, Component name, boolean byHand, Map<String, Range> items, Map<String, Map<String, Integer>> fits) {
     /** More would make the text on the item taller than the screen. */
-    static final int MOST = 12;
+    public static final int MOST = 12;
 
     /** @param checks gets everything that can only be checked when all files are read */
     public static SlotKind parse(String id, ConfigNode node, List<Runnable> checks) {
@@ -47,7 +48,8 @@ public record SlotKind(String id, String file, int fingerprint, Component name, 
                 checks.add(() -> Gear.check(gives, key, false));
             }
         }
+        boolean byHand = node.bool("by-hand", true);
         node.finish();
-        return new SlotKind(id, node.file(), node.fingerprint(), TextColors.parse(name), items, fits);
+        return new SlotKind(id, node.file(), node.fingerprint(), TextColors.parse(name), byHand, items, fits);
     }
 }

@@ -1,0 +1,17 @@
+# What a weapon can do after it ate a fruit, or with blood in it. See forges/examples.yml
+
+flame_fruit:
+  name: "&6Flame Fruit"
+  bonuses:
+    - { text: "&6Hits harder", stats: { damage: 4 } }
+
+frost_fruit:
+  name: "&bFrost Fruit"
+  bonuses:
+    - { text: "&bLight as snow", stats: { attack-speed: 20%, speed: 10% } }
+
+blood:
+  name: "&4Blood"
+  bonuses:
+    - { each: true, stats: { damage: 1 } }
+    - { at: 3, text: "&4Full of life", stats: { health: 4 } }

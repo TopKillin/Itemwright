@@ -92,7 +92,8 @@ public final class Slotting {
             if (item.options().piece() != null) pieces.put("itemwright:" + item.id(), item.options().piece());
             if (item.options().tool() != null) tools.put("itemwright:" + item.id(), item.options().tool());
         }
-        rules = new SlotRules(kindNames, names, pieces, tools);
+        rules = new SlotRules(kindNames, names, pieces, tools,
+                new TreeMap<>(kinds).values().stream().filter(kind -> !kind.byHand()).map(SlotKind::id).toList());
         skills = found;
         version = hash == 0 ? 1 : hash;
 
@@ -198,7 +199,7 @@ public final class Slotting {
         for (Slots.Slot slot : slots) {
             boolean empty = slot.content().isEmpty();
             Component name = !empty ? slot.content().getHoverName()
-                    : rules.kinds().getOrDefault(slot.kind(), Component.literal(SlotRules.title(slot.kind()) + " slot"));
+                    : nameOf(slot.kind());
             lines.add(gray(empty ? "◇ " : "◆ ").append(name));
         }
 
@@ -265,6 +266,32 @@ public final class Slotting {
         stack.set(ModComponents.SLOTS.get(), slots);
         refresh(stack, RandomSource.create());
         return true;
+    }
+
+    /** What an empty slot of this kind is called. */
+    public static Component nameOf(String kind) { return rules.kinds().getOrDefault(kind, Component.literal(SlotRules.title(kind) + " slot")); }
+
+    public static boolean fits(ItemStack piece, String kind) {
+        SlotRules.Piece found = piece.isEmpty() ? null : rules.pieceOf(piece);
+        return found != null && found.kinds().contains(kind);
+    }
+
+    /** Puts one thing in an empty slot of this kind. False if there is none. What it does is only worked out by {@link #refresh}. */
+    public static boolean putIn(ItemStack stack, String kind, ItemStack piece) {
+        Slots slots = stack.get(ModComponents.SLOTS.get());
+        for (int i = 0; slots != null && i < slots.slots().size(); i++) {
+            Slots.Slot slot = slots.slots().get(i);
+            if (!slot.kind().equals(kind) || !slot.content().isEmpty()) continue;
+            stack.set(ModComponents.SLOTS.get(), slots.with(i, piece));
+            return true;
+        }
+        return false;
+    }
+
+    /** Gives an item the slots of another one too, with what's in them. */
+    public static void move(ItemStack from, ItemStack to) {
+        Slots both = merged(from.get(ModComponents.SLOTS.get()), to.get(ModComponents.SLOTS.get()));
+        if (both != null) to.set(ModComponents.SLOTS.get(), both);
     }
 
     private Slotting() {}

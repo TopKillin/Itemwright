@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_blast_furnace": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "minecraft:blast_furnace" } ] } },
+    "has_anvil": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "minecraft:anvil" } ] } },
+    "has_the_recipe": { "trigger": "minecraft:recipe_unlocked", "conditions": { "recipe": "itemwright:forge" } }
+  },
+  "requirements": [ [ "has_blast_furnace", "has_anvil", "has_the_recipe" ] ],
+  "rewards": { "recipes": [ "itemwright:forge" ] }
+}

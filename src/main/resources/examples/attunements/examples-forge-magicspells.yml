@@ -1,0 +1,27 @@
+# What a weapon can do after it ate a fruit, or with blood in it. See forges/examples.yml. These need the MagicSpells mod.
+
+flame_fruit:
+  name: "&6Flame Fruit"
+  bonuses:
+    - text: "&6Right-click for a ball of fire"
+      stats: { damage: 2 }
+      skills:
+        - { when: use, spell: fireball, cooldown: 4 }
+        - { when: attack, spell: combust, cooldown: 2 }
+
+frost_fruit:
+  name: "&bFrost Fruit"
+  bonuses:
+    - text: "&bRight-click to shoot frost"
+      stats: { attack-speed: 20% }
+      skills:
+        - { when: use, spell: frost-beam, cooldown: 4 }
+
+blood:
+  name: "&4Blood"
+  bonuses:
+    - { each: true, stats: { damage: 1 } }
+    - at: 3
+      text: "&4Thirst: &7hits heal you"
+      skills:
+        - { when: attack, spell: heal, target: self, chance: 25%, cooldown: 3 }

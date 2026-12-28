@@ -1,0 +1,6 @@
+{
+  "parent": "itemwright:block/forge",
+  "textures": {
+    "front": "block/blast_furnace_front_on"
+  }
+}

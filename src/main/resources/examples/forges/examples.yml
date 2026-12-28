@@ -1,0 +1,48 @@
+# What the forge can do. Craft one from a blast furnace and an anvil. It works in three steps:
+#   1. Put things in the 3x3 grid.
+#   2. Wait while it heats, like with a furnace.
+#   3. The result lands on the anvil. There you can add things to it, like runes.
+# Like with an enchanting table, the blocks around it matter: here you decide which blocks make which kind of forge.
+# Blocks count up to 2 blocks away, from the floor under the forge to one block above it.
+# After a change, type /itemwright reload. Everything is explained in the README: https://github.com/TopKillin/Itemwright
+
+blood_forge:
+  name: "&4Blood Forge"
+  needs: { stone: 8, lava: 2 }        # nothing works without these
+  around: { stone: 1, lava: 4 }       # how much power every block gives
+  particle: flame
+  crafts:
+    - gives: blood_blade
+      grid:
+        - [ none, redstone_block, none ]
+        - [ none, redstone_block, none ]
+        - [ none, blaze_rod, none ]
+      power: 16
+      time: 10                        # seconds
+      slots: { blood: 1-2 }           # luck decides how many
+    # The same things, but in a stronger forge. The best one you have enough power for counts.
+    - gives: blood_blade
+      grid:
+        - [ none, redstone_block, none ]
+        - [ none, redstone_block, none ]
+        - [ none, blaze_rod, none ]
+      power: 30
+      time: 20
+      slots: { blood: 3 }
+    - gives: blood_drop
+      items: { redstone: 4, ghast_tear: 1 }       # anywhere in the grid
+      time: 5
+      amount: 2
+
+# Lets a weapon eat a fruit. This one only uses the anvil, so it works with any weapon you have.
+fruit_forge:
+  name: "&cFruit Forge"
+  around: { redstone_block: 1 }
+  anvil:
+    - name: "&cEat the fruit"
+      item: weapon
+      with: { magic_fruit: 1, gold_ingot: 4 }     # any item with "gear: magic_fruit"
+      power: 8                        # so at least 8 redstone blocks
+      levels: 5
+      slots: { fruit: 1 }             # the weapon gets room for one fruit...
+      puts-in: fruit                  # ...and the fruit goes in there. A second one doesn't fit

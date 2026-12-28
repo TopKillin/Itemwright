@@ -32,7 +32,7 @@ final class SlotEvents {
         SlotRules rules = here ? SlotRules.client : Slotting.rules();
         SlotRules.Piece piece = rules.pieceOf(held);
         SlotRules.Tool tool = piece == null ? rules.toolOf(held) : null;
-        if (piece != null && slots.slots().stream().anyMatch(slot -> piece.kinds().contains(slot.kind()))) putIn(player, held, gear, slots, piece);
+        if (piece != null && slots.slots().stream().anyMatch(slot -> rules.fitsByHand(piece, slot.kind()))) putIn(player, held, gear, slots, piece, rules);
         else if (tool == null || !takeOut(player, held, gear, slots, tool)) return;
 
         event.setCanceled(true);
@@ -41,10 +41,10 @@ final class SlotEvents {
         event.getSlot().setChanged();
     }
 
-    private static void putIn(Player player, ItemStack held, ItemStack gear, Slots slots, SlotRules.Piece piece) {
+    private static void putIn(Player player, ItemStack held, ItemStack gear, Slots slots, SlotRules.Piece piece, SlotRules rules) {
         for (int i = 0; i < slots.slots().size(); i++) {
             Slots.Slot slot = slots.slots().get(i);
-            if (!slot.content().isEmpty() || !piece.kinds().contains(slot.kind())) continue;
+            if (!slot.content().isEmpty() || !rules.fitsByHand(piece, slot.kind())) continue;
             gear.set(ModComponents.SLOTS.get(), slots.with(i, held.split(1)));
             sound(player, SoundEvents.AMETHYST_BLOCK_PLACE, 1);
             return;

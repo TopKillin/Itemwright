@@ -4,6 +4,7 @@ import com.example.itemwright.ItemwrightMod;
 import com.example.itemwright.config.GameLookup;
 import com.example.itemwright.config.Problems;
 import com.example.itemwright.config.YamlFolder;
+import com.example.itemwright.forge.Forges;
 import com.example.itemwright.network.ItemListPayload;
 import com.example.itemwright.slots.Slotting;
 import net.minecraft.server.MinecraftServer;
@@ -46,7 +47,7 @@ public final class Items {
 
     public static List<Problems.Problem> problems() { return problems.all(); }
 
-    /** Items, slots and attunements whose new version was broken, so the previous one is still in use. */
+    /** Items, slots, attunements and forges whose new version was broken, so the previous one is still in use. */
     public static List<String> keptOld() { return keptOld; }
 
     public static void onChange(Runnable listener) { LISTENERS.add(listener); }
@@ -71,7 +72,8 @@ public final class Items {
                 (id, node) -> ItemDefinition.parse(id, node, lookup, checks)));
         brokenItems = List.copyOf(kept);
         Slotting.read(folder, lookup, problems, kept, checks);
-        // Items, slots and attunements all use each other's names.
+        Forges.read(folder, lookup, problems, kept, checks);
+        // Items, slots, attunements and forges all use each other's names.
         checks.forEach(Runnable::run);
         keptOld = List.copyOf(kept);
     }
@@ -83,7 +85,7 @@ public final class Items {
         items = Map.copyOf(ready);
         Slotting.finish();
         generation++;
-        ItemwrightMod.LOGGER.info("Loaded {} items, {} kinds of slots and {} attunements", items.size(), Slotting.kinds().size(), Slotting.attunements().size());
+        ItemwrightMod.LOGGER.info("Loaded {} items, {} kinds of slots, {} attunements and {} forges", items.size(), Slotting.kinds().size(), Slotting.attunements().size(), Forges.kinds().size());
         problems.all().forEach(problem -> ItemwrightMod.LOGGER.warn("{}", problem));
     }
 
@@ -99,6 +101,7 @@ public final class Items {
         items = Map.of();
         keptOld = brokenItems = List.of();
         Slotting.clear();
+        Forges.clear();
     }
 
     /** When someone joins. Their game needs the items for the creative menu and the Spell Forge. */

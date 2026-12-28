@@ -1,6 +1,8 @@
 package com.example.itemwright;
 
+import com.example.itemwright.forge.Forges;
 import com.example.itemwright.link.MagicSpellsLink;
+import com.example.itemwright.network.ForgeOptionsPayload;
 import com.example.itemwright.network.ItemListPayload;
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +28,7 @@ import java.util.stream.Stream;
  * Where to find what:
  *  - item/     reading, recognising and updating items, and when their skills go off
  *  - slots/    slots in items, what fits in them and what that does
+ *  - forge/    the forge: which blocks belong around it, and what it makes
  *  - api/      what other mods can use
  *  - link/     working together with the MagicSpells mod
  *  - config/   reading YAML files with good error messages
@@ -43,6 +46,7 @@ public class ItemwrightMod {
 
     public ItemwrightMod(IEventBus modEventBus) {
         ModComponents.COMPONENTS.register(modEventBus);
+        Forges.register(modEventBus);
         ModTabs.TABS.register(modEventBus);
         modEventBus.addListener(ItemwrightMod::registerPayloads);
         MagicSpellsLink.start();
@@ -56,8 +60,10 @@ public class ItemwrightMod {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         // The method is only looked up when a message arrives, so a dedicated server never needs the client classes.
-        event.registrar("2").playToClient(ItemListPayload.TYPE, ItemListPayload.CODEC,
-                (payload, context) -> com.example.itemwright.client.ClientItems.receive(payload));
+        event.registrar("3").playToClient(ItemListPayload.TYPE, ItemListPayload.CODEC,
+                (payload, context) -> com.example.itemwright.client.ClientItems.receive(payload))
+                .playToClient(ForgeOptionsPayload.TYPE, ForgeOptionsPayload.CODEC,
+                        (payload, context) -> com.example.itemwright.client.ForgeScreen.receive(payload));
     }
 
     /**
@@ -65,13 +71,20 @@ public class ItemwrightMod {
      * reads them any more. Without those you get examples, for the mods you have.
      */
     static void prepareFolder(Path folder, Path old, boolean spells, boolean mobs) {
-        // An older Itemwright didn't have slots yet, so these are looked at separately.
+        // An older Itemwright didn't have slots or forges yet, so these are looked at separately.
         boolean slots = !Files.exists(folder.resolve("slots")) && !Files.exists(folder.resolve("attunements"));
+        boolean forges = !Files.exists(folder.resolve("forges"));
         try {
             if (!Files.exists(folder.resolve("items")) && !copyOld(folder.resolve("items"), old)) {
                 copyExample(folder, "items/examples.yml");
                 if (spells) copyExample(folder, "items/examples-magicspells.yml");
                 if (mobs) copyExample(folder, "items/examples-mobwright.yml");
+            }
+            if (forges) {
+                copyExample(folder, "forges/examples.yml");
+                copyExample(folder, "items/examples-forge.yml");
+                copyExample(folder, "slots/examples-forge.yml");
+                copyExample(folder, spells ? "attunements/examples-forge-magicspells.yml" : "attunements/examples-forge.yml");
             }
             if (!slots) return;
             copyExample(folder, "slots/examples.yml");

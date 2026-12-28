@@ -1,6 +1,7 @@
 package com.example.itemwright.command;
 
 import com.example.itemwright.config.Suggest;
+import com.example.itemwright.forge.Forges;
 import com.example.itemwright.item.ItemDefinition;
 import com.example.itemwright.item.Items;
 import com.example.itemwright.config.Problems;
@@ -120,6 +121,7 @@ public final class ItemwrightCommand {
         int count = Items.all().size();
         source.sendSuccess(() -> Component.literal("Loaded " + count + (count == 1 ? " item" : " items")
                 + ", " + Slotting.kinds().size() + (Slotting.kinds().size() == 1 ? " kind of slot" : " kinds of slots")
+                + ", " + Forges.kinds().size() + (Forges.kinds().size() == 1 ? " forge" : " forges")
                 + " and " + Slotting.attunements().size() + (Slotting.attunements().size() == 1 ? " attunement." : " attunements.")).withStyle(ChatFormatting.GREEN), true);
         List<Problems.Problem> problems = Items.problems();
         for (Problems.Problem problem : problems.subList(0, Math.min(MAX_PROBLEMS_SHOWN, problems.size()))) {

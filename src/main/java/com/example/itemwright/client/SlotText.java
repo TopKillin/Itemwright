@@ -31,6 +31,7 @@ final class SlotText {
             for (int i = 0; i < piece.kinds().size(); i++) {
                 String kind = piece.kinds().get(i);
                 fits.append(i == 0 ? "" : ", ").append(rules.kinds().getOrDefault(kind, Component.literal(kind)));
+                if (rules.forgeOnly().contains(kind)) fits.append(" (in a forge)");
             }
             lines.add(fits);
         }

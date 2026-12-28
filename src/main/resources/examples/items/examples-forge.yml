@@ -1,0 +1,29 @@
+# Things for the forges in forges/examples.yml
+
+flame_fruit:
+  item: apple
+  name: "&6Flame Fruit"
+  lore: "&7A weapon could eat this in a Fruit Forge."
+  gear: magic_fruit
+  fits: fruit
+  gives: { flame_fruit: 1 }
+
+frost_fruit:
+  item: chorus_fruit
+  name: "&bFrost Fruit"
+  lore: "&7A weapon could eat this in a Fruit Forge."
+  gear: magic_fruit
+  fits: fruit
+  gives: { frost_fruit: 1 }
+
+blood_blade:
+  item: iron_sword
+  name: "&4Blood Blade"
+  stats: { damage: 7 }
+
+# Goes in the blade on the anvil of a forge.
+blood_drop:
+  item: redstone
+  name: "&4Blood Drop"
+  fits: blood
+  gives: { blood: 1 }

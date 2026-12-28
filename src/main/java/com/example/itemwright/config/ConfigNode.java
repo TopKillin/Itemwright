@@ -348,10 +348,13 @@ public final class ConfigNode {
         return null;
     }
 
+    /** This node as a list. A single value counts as a list with one item. */
+    public List<ConfigNode> asList() { return list != null ? list : List.of(this); }
+
     /** The items of a list. A single value counts as a list with one item. */
     public List<ConfigNode> items(String key) {
         ConfigNode node = get(key);
         if (node == null) return List.of();
-        return node.list != null ? node.list : List.of(node);
+        return node.asList();
     }
 }

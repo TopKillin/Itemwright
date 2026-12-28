@@ -16,7 +16,7 @@ public record Range(int min, int max) {
      * @return null (with a problem on the node) if it isn't a range between lowest and highest
      */
     @Nullable
-    static Range parse(ConfigNode node, int lowest, int highest, boolean orMore) {
+    public static Range parse(ConfigNode node, int lowest, int highest, boolean orMore) {
         String text = node.asText();
         if (text == null) return null;
         if (!text.matches("\\d{1,6}( *- *\\d{1,6})?")) {

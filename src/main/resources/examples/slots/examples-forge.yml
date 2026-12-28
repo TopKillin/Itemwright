@@ -1,0 +1,9 @@
+# For the forges in forges/examples.yml.
+
+blood:
+  name: "&4Blood slot"
+  by-hand: false        # you can't fill these in your inventory, only on the anvil of a forge
+
+fruit:
+  name: "&cFruit slot"
+  by-hand: false
