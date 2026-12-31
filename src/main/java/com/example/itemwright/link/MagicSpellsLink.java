@@ -40,6 +40,10 @@ public final class MagicSpellsLink {
     private final Class<?> instantSpell, targetedSpell;
     /** Tells if a spell is doing damage right now. Null in versions without it. */
     @Nullable private Method spellDamage;
+    /** Null in versions without it. */
+    @Nullable private final Method fillIn;
+    /** Null if Spellwright isn't installed or isn't a version we understand. */
+    @Nullable private static volatile MagicSpellsLink instance;
 
     /** Spells wait for the end of the tick, so one that kills or pushes something can't upset the hit that caused it. */
     private List<Runnable> waiting = new ArrayList<>();
@@ -65,6 +69,29 @@ public final class MagicSpellsLink {
         } catch (NoSuchMethodException e) {
             spellDamage = null;
         }
+        fillIn = findFillIn(data);
+    }
+
+    @Nullable
+    private static Method findFillIn(Class<?> data) {
+        try {
+            return Class.forName("com.example.magicspells.variables.Placeholders").getMethod("replace", String.class, data, LivingEntity.class);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    public static boolean isAvailable() { return instance != null; }
+
+    /** Lets Spellwright fill in a code like {@code %player:mana%}. Without it, or with an older version, the code stays as it is. */
+    public static String fill(String code, LivingEntity player) {
+        MagicSpellsLink link = instance;
+        if (link == null || link.fillIn == null) return code;
+        try {
+            return (String) call(link.fillIn, null, code, link.newSpellData.newInstance(player, null, 1f), player);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Does nothing without Spellwright. */
@@ -74,6 +101,7 @@ public final class MagicSpellsLink {
             MagicSpellsLink link = new MagicSpellsLink();
             SkillReaders.add("spell", link::read, link::isActing);
             NeoForge.EVENT_BUS.register(link);
+            instance = link;
             ItemwrightMod.LOGGER.info("Found Spellwright: items can use 'spell'");
         } catch (ReflectiveOperationException | LinkageError e) {
             ItemwrightMod.LOGGER.error("Spellwright is installed, but this version doesn't work with items", e);
@@ -135,7 +163,7 @@ public final class MagicSpellsLink {
         // "hard" is how players cast: it takes mana and waits for the spell's own cooldown. "partial" is just the spell.
         String options = "mode=" + (cost ? "hard" : "partial");
         // "Instant" spells happen around the caster or go where they look. With a target, a missile would start at its feet.
-        // (In Spellwright' code a "targeted" spell is a kind of instant spell, but those do need the target.)
+        // (In Spellwright's code a "targeted" spell is a kind of instant spell, but those do need the target.)
         if (instantSpell.isInstance(spell) && !targetedSpell.isInstance(spell)) options += ";targeting=none";
         LivingEntity before = casting;
         casting = caster;

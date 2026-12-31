@@ -5,6 +5,7 @@ import com.example.itemwright.item.Pull;
 import com.example.itemwright.link.MagicSpellsLink;
 import com.example.itemwright.network.ForgeOptionsPayload;
 import com.example.itemwright.network.ItemListPayload;
+import com.example.itemwright.network.LoreCodesPayload;
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -62,10 +63,12 @@ public class ItemwrightMod {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         // The method is only looked up when a message arrives, so a dedicated server never needs the client classes.
-        event.registrar("3").playToClient(ItemListPayload.TYPE, ItemListPayload.CODEC,
+        event.registrar("4").playToClient(ItemListPayload.TYPE, ItemListPayload.CODEC,
                 (payload, context) -> com.example.itemwright.client.ClientItems.receive(payload))
                 .playToClient(ForgeOptionsPayload.TYPE, ForgeOptionsPayload.CODEC,
-                        (payload, context) -> com.example.itemwright.client.ForgeScreen.receive(payload));
+                        (payload, context) -> com.example.itemwright.client.ForgeScreen.receive(payload))
+                .playToClient(LoreCodesPayload.TYPE, LoreCodesPayload.CODEC,
+                        (payload, context) -> com.example.itemwright.client.LoreText.receive(payload));
     }
 
     /**

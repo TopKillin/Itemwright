@@ -8,12 +8,15 @@ Make your own items for Minecraft 1.21.1 in simple text files: names, stats, enc
 - Skills when you use the item, hit, get hurt, kill, eat, or every few seconds
 - Change an item in its file, and the ones players already have change too
 
-**New in this version: fishing rods**
+**New in this version: codes in the lore**
 
-- **Force Pull Rune**, ready to use: put it in any fishing rod, hook a mob and reel in, and it flies to you. Make it in any forge from 4 amethyst shards and an ender pearl
-- Every fishing rod now has a slot for it. The files are called `examples-runes.yml`. Delete those four if you don't want this
+- The lore of an item can show real values of whoever looks at it: `%player:health%`, `%player:xp-level%` and more
+- With Spellwright 0.1.0-beta.9 or newer also `%player:mana%`, `%player:magic-level%`, the rank and cooldown of a spell, and your own variables
+
+**Fishing rods**
+
+- **Force Pull Rune**, ready to use: put it in any fishing rod, hook a mob and reel in, and it flies to you
 - Skills can wait for `when: hook`, and `pull: 1` works without any other mod
-- Attunements can ask for `gear: rod`
 
 **The forge**
 

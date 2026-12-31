@@ -64,6 +64,33 @@ You need cheats on for these, or to be an admin on a server.
 with `attributes: { generic.step_height: 1 }`. For a weapon, `damage: 10` is the number you see on the item. With most
 others you write what is added: a player has 20 health and 0.1 speed. `speed: 10%` is easier: that makes you 10% faster.
 
+### Codes in the lore
+
+Lore can show real values of whoever looks at the item. The codes are the same ones as in Spellwright and Mobwright:
+
+```yaml
+soul_charm:
+  item: amethyst_shard
+  name: "&5Soul Charm"
+  lore:
+    - "&7Life: &c%player:health:0%/%player:max-health%"
+    - "&7Mana: &b%player:mana:0%/%player:max-mana%"
+```
+
+They only work in `lore`, not in `name`.
+
+Start with who it's about, then what to show. A number can end with how many decimals you want: `%player:health:0%`.
+
+| After `player:` | It becomes |
+|---|---|
+| `name`, `health`, `max-health`, `world`, `x`, `y`, `z`, `xp-level` | As you'd expect |
+| `mana`, `max-mana`, `magic-level` | From Spellwright |
+| `rank:fireball`, `cooldown:fireball` | The mastery rank of a spell, and the seconds until it's ready. From Spellwright |
+| `resource:heat`, `max-resource:heat` | Another resource from Spellwright's `config.yml` |
+
+Variables of Spellwright, like `%var:souls%`, work too. The magic ones need Spellwright 0.1.0-beta.9 or newer.
+A mistake is shown when you type `/itemwright reload`.
+
 ## 3. Skills
 
 A skill says **when** something happens, and then a spell, a list of things to do, or `pull`.

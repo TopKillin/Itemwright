@@ -3,6 +3,7 @@ package com.example.itemwright.item;
 import com.example.itemwright.ModComponents;
 import com.example.itemwright.config.ConfigNode;
 import com.example.itemwright.config.GameLookup;
+import com.example.itemwright.config.Placeholders;
 import com.example.itemwright.config.Suggest;
 import com.example.itemwright.config.TextColors;
 import com.example.itemwright.slots.SlotOptions;
@@ -86,10 +87,12 @@ public record ItemDefinition(String id, String file, ItemStack stack, EquipmentS
         if (stack == null) return null;
 
         String name = node.text("name", null);
+        if (name != null && Placeholders.CODE.matcher(name).find()) node.get("name").warn("codes like %player:health% only work in the lore, not in the name");
         if (name != null) stack.set(DataComponents.ITEM_NAME, TextColors.parse(name));
         List<Component> lore = new ArrayList<>();
         for (ConfigNode line : node.items("lore")) {
             String text = line.asText();
+            Placeholders.check(line);
             // Without this the game makes it purple and slanted.
             if (text != null) lore.add(Component.empty().withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)).append(TextColors.parse(text)));
         }
