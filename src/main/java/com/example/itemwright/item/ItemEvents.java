@@ -43,7 +43,7 @@ final class ItemEvents {
             // Players' items are looked at every second, but the ones of mobs aren't.
             if (!(user instanceof Player) && (trigger != Trigger.TIMER || user.tickCount % REFRESH_TICKS == 0)) Slotting.refresh(stack, user.getRandom());
             List<ItemSkill> skills = skillsOf(stack);
-            if (skills.isEmpty() || slotOf(stack) != slot) continue;
+            if (skills.isEmpty() || slotOf(stack) != slot || ItemNeeds.missing(user, stack) != null) continue;
             for (ItemSkill skill : skills) {
                 if (skill.trigger() != trigger) continue;
                 if (trigger != Trigger.TIMER || user.tickCount % skill.every() == 0) skill.start().apply(user, other);
@@ -112,13 +112,15 @@ final class ItemEvents {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getLevel().isClientSide || event.getEntity().isSpectator()) return;
-        use(event.getEntity(), skillsOf(event.getItemStack()), event.getItemStack().getHoverName());
+        String missing = ItemNeeds.missing(event.getEntity(), event.getItemStack());
+        if (missing != null) ItemNeeds.tell(event.getEntity(), event.getItemStack(), missing);
+        else use(event.getEntity(), skillsOf(event.getItemStack()), event.getItemStack().getHoverName());
     }
 
     /** The line is still out now. The game pulls it in right after this. */
     private static void reelIn(Player player, ItemStack rod) {
         if (!(rod.getItem() instanceof FishingRodItem) || player.fishing == null) return;
-        if (!(player.fishing.getHookedIn() instanceof LivingEntity caught) || !caught.isAlive()) return;
+        if (!(player.fishing.getHookedIn() instanceof LivingEntity caught) || !caught.isAlive() || ItemNeeds.missing(player, rod) != null) return;
         for (ItemSkill skill : skillsOf(rod)) {
             if (skill.trigger() == Trigger.HOOK) skill.start().apply(player, caught);
         }
@@ -148,7 +150,7 @@ final class ItemEvents {
     static void onConsumed(LivingEntityUseItemEvent.Finish event) {
         LivingEntity user = event.getEntity();
         ItemDefinition item = user.level().isClientSide ? null : CustomItems.definitionOf(event.getItem());
-        if (item == null) return;
+        if (item == null || ItemNeeds.missing(user, event.getItem()) != null) return;
         for (ItemSkill skill : item.skills()) {
             if (skill.trigger() == Trigger.CONSUME) skill.start().apply(user, null);
         }

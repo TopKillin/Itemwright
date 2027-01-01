@@ -1,5 +1,7 @@
 package com.example.itemwright.config;
 
+import com.example.itemwright.item.ItemDefinition;
+import com.example.itemwright.item.Items;
 import com.example.itemwright.link.MagicSpellsLink;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -9,6 +11,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -19,10 +22,20 @@ public final class Placeholders {
     /** What every player and creature has. */
     private static final Set<String> OWN = Set.of("name", "health", "max-health", "world", "x", "y", "z", "xp-level");
     /** Only Spellwright knows these. Without it they are 0. */
-    private static final Set<String> MAGIC = Set.of("mana", "max-mana", "magic-level"), MAGIC_OF = Set.of("rank", "cooldown", "resource", "max-resource");
+    private static final Set<String> MAGIC = Set.of("mana", "max-mana", "magic-level", "class", "subclass"), MAGIC_OF = Set.of("rank", "cooldown", "resource", "max-resource", "job-level");
     /** Also variables of Spellwright, like %var:souls%. */
     public static final Pattern CODE = Pattern.compile("%(?:(?<who>player|caster|target):(?<key>[\\w-]+)(?::(?<rest>[^%]+))?|(?<var>(?:var|castervar|targetvar|playervar):[^%]+))%",
             Pattern.CASE_INSENSITIVE);
+
+    /** The code for the line under an item that says who can use it. Only we put it there. */
+    public static String needsOf(String item) { return "%player:needs:" + item + "%"; }
+
+    /** "Needs Fire Mage, Smith level 10", with what this player has in green and the rest in red. */
+    private static String needs(String item, ServerPlayer player) {
+        ItemDefinition found = Items.all().get(item);
+        if (found == null) return "";
+        return "\u00a77Needs " + found.needs().all().stream().map(need -> (need.isMet(player) ? "\u00a7a" : "\u00a7c") + need.text()).collect(Collectors.joining("\u00a77, "));
+    }
 
     /** The value of one code, for the player who looks at the item. */
     public static String valueOf(String text, ServerPlayer player) {
@@ -30,10 +43,11 @@ public final class Placeholders {
         if (!code.matches()) return text;
         boolean variable = code.group("var") != null;
         if (!variable && code.group("who").equalsIgnoreCase("target")) return "";
+        if (!variable && keyOf(code).equals("needs") && code.group("rest") != null) return needs(code.group("rest"), player);
         if (variable || !OWN.contains(keyOf(code))) {
             String value = MagicSpellsLink.fill(text, player);
             // An older Spellwright leaves it as it is.
-            return !value.equals(text) ? value : variable || MAGIC.contains(keyOf(code)) || MAGIC_OF.contains(keyOf(code)) ? "0" : "";
+            return !value.equals(text) ? value : !variable && keyOf(code).endsWith("class") ? "" : variable || MAGIC.contains(keyOf(code)) || MAGIC_OF.contains(keyOf(code)) ? "0" : "";
         }
         String decimals = code.group("rest");
         return switch (keyOf(code)) {
@@ -62,7 +76,7 @@ public final class Placeholders {
             boolean variable = code.group("var") != null, magic = variable || MAGIC.contains(keyOf(code)) || MAGIC_OF.contains(keyOf(code));
             if (magic) {
                 if (!MagicSpellsLink.isAvailable()) node.warn(code.group() + " needs the Spellwright mod");
-                else if (!variable && MAGIC_OF.contains(keyOf(code)) && code.group("rest") == null) node.warn(code.group() + " needs a name too, like %player:" + keyOf(code) + (keyOf(code).endsWith("resource") ? ":mana%" : ":fireball%"));
+                else if (!variable && MAGIC_OF.contains(keyOf(code)) && code.group("rest") == null) node.warn(code.group() + " needs a name too, like %player:" + keyOf(code) + (keyOf(code).endsWith("resource") ? ":mana%" : keyOf(code).equals("job-level") ? ":miner%" : ":fireball%"));
             } else if (!OWN.contains(keyOf(code))) {
                 List<String> all = Stream.of(OWN, MAGIC, MAGIC_OF).flatMap(Set::stream).sorted().toList();
                 node.warn(code.group() + " isn't something it can show. Use one of " + String.join(", ", all) + "." + Suggest.closest(keyOf(code), all));

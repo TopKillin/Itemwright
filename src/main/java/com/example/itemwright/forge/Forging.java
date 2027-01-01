@@ -1,6 +1,7 @@
 package com.example.itemwright.forge;
 
 import com.example.itemwright.config.ConfigNode;
+import com.example.itemwright.config.Needs;
 import com.example.itemwright.config.Suggest;
 import com.example.itemwright.config.TextColors;
 import com.example.itemwright.item.CustomItems;
@@ -38,9 +39,10 @@ import java.util.TreeMap;
  * @param gives  the item turns into this. Null: it stays what it is
  * @param slots  how many slots of which kind it has afterwards
  * @param putsIn what it cost goes into slots of this kind, instead of being gone
+ * @param needs  who can do it
  */
 public record Forging(@Nullable Component name, List<String> item, Map<String, Integer> with, int power, int levels,
-                      @Nullable String gives, Map<String, Range> slots, @Nullable String putsIn) {
+                      @Nullable String gives, Map<String, Range> slots, @Nullable String putsIn, Needs needs) {
 
     static Forging parse(ConfigNode node, List<Runnable> checks) {
         if (!node.isMap()) {
@@ -76,8 +78,9 @@ public record Forging(@Nullable Component name, List<String> item, Map<String, I
         }
         if (gives == null && slots.isEmpty() && putsIn == null) node.error("this does nothing. Add 'gives:', 'slots:' or 'puts-in:'");
         int power = node.integer("power", 0, 0, 10000), levels = node.integer("levels", 0, 0, 1000);
+        Needs needs = Needs.parse(node);
         node.finish();
-        return new Forging(name == null ? null : TextColors.parse(name), List.copyOf(item), with, power, levels, gives, slots, putsIn);
+        return new Forging(name == null ? null : TextColors.parse(name), List.copyOf(item), with, power, levels, gives, slots, putsIn, needs);
     }
 
     static Map<String, Range> readSlots(ConfigNode node, List<Runnable> checks) {

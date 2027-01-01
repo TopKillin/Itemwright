@@ -2,6 +2,7 @@ package com.example.itemwright.item;
 
 import com.example.itemwright.ItemwrightMod;
 import com.example.itemwright.config.GameLookup;
+import com.example.itemwright.config.Needs;
 import com.example.itemwright.config.Problems;
 import com.example.itemwright.config.YamlFolder;
 import com.example.itemwright.forge.Forges;
@@ -79,6 +80,7 @@ public final class Items {
     }
 
     private static void readSkills() {
+        Needs.checkNames();
         Map<String, ItemDefinition> ready = new TreeMap<>();
         // The old version of a broken item keeps the skills it had. Its mistakes were already reported.
         new TreeMap<>(items).forEach((id, item) -> ready.put(id, brokenItems.contains(id) ? item : item.withSkills(SkillReaders.read(item))));

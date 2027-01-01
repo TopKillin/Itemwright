@@ -57,6 +57,7 @@ You need cheats on for these, or to be an admin on a server.
 | `fire-proof` | `true`: doesn't burn in lava |
 | `food` | `food: 4`, or `{ hunger: 4, saturation: 5, seconds: 1.6, always: true }`. Makes anything edible |
 | `skills` | See below |
+| `needs` | Who can use it, see [Classes and jobs](#classes-and-jobs-needs-spellwright) |
 | `slots`, `gear`, `fits`, `gives`, `takes-out` | See [Slots](#4-slots-runes-gems-and-so-on) |
 
 **Stats** count while you hold it, or wear it if it's something to wear. They are `damage`, `attack-speed`, `health`,
@@ -85,6 +86,7 @@ Start with who it's about, then what to show. A number can end with how many dec
 |---|---|
 | `name`, `health`, `max-health`, `world`, `x`, `y`, `z`, `xp-level` | As you'd expect |
 | `mana`, `max-mana`, `magic-level` | From Spellwright |
+| `class`, `subclass`, `job-level:miner` | From Spellwright 0.1.0-beta.10 or newer |
 | `rank:fireball`, `cooldown:fireball` | The mastery rank of a spell, and the seconds until it's ready. From Spellwright |
 | `resource:heat`, `max-resource:heat` | Another resource from Spellwright's `config.yml` |
 
@@ -151,6 +153,37 @@ healing_wand:
 
 These have the same options as the skills of mobs, with `if`, `target`, `cooldown` and everything you can write under `do`. They
 are explained in Mobwright's README.
+
+### Classes and jobs (needs Spellwright)
+
+With Spellwright 0.1.0-beta.10 or newer, an item can be for some players only:
+
+```yaml
+ember_staff:
+  item: blaze_rod
+  name: "&6Ember Staff"
+  needs: { class: fire_mage, magic-level: 5 }
+  stats: { damage: 9 }
+  skills:
+    - { when: use, spell: fireball, cooldown: 2 }
+```
+
+| Under `needs` (all of it has to be true) | The player |
+|---|---|
+| `class: fire_mage` | Has this class or subclass. Or one of several: `[fire_mage, cleric]`. `any` is everyone who has a class |
+| `job-level: { smith: 10 }` | Has at least this level in a job, or in all of several |
+| `magic-level: 5` | Has at least this magic level |
+| `not: { class: fire_mage }` | None of these is true |
+
+The names are the ids in Spellwright's `classes.yml`, so your own classes and jobs work too.
+
+- A line under the item says what it needs: green for what you have, red for what you don't.
+- Others can still carry, hold and wear it, but it gives them no stats, no armor and no skills. Enchantments still work, and so does
+  mining with it. What's in its slots counts as part of the item.
+- Mobs and players in Creative can use everything.
+- Without Spellwright, or with its classes or jobs switched off, this isn't checked and everyone can use it.
+
+What a forge makes can have `needs` too, see below.
 
 ## 4. Slots: runes, gems and so on
 
@@ -354,6 +387,7 @@ fruit_forge:
 | `time` | How many seconds it takes (10) |
 | `power` | How much power it needs. With the same things written twice, the best one you have enough power for counts |
 | `slots` | How many slots it gets. With `1-3` that's luck |
+| `needs` | Who can make it, like `{ job-level: { smith: 10 } }`. See [Classes and jobs](#classes-and-jobs-needs-spellwright). Whoever last changed the grid counts |
 | `name` | What it's called in the list |
 
 | Option under `anvil` | Meaning |
@@ -363,12 +397,17 @@ fruit_forge:
 | `power`, `levels` | How much power it needs, and how many of your levels it costs |
 | `gives` | The item turns into this one. It keeps its enchantments, its name from an anvil and what's in its slots, and it's as good as new |
 | `slots` | How many slots it has afterwards. With `1-3` that's luck, but it's always at least one more than before |
+| `needs` | Who can do it, the same as under `crafts` |
 | `puts-in` | What it cost isn't gone, but goes in slots of this kind. It has to fit there |
 | `name` | What it's called in the list |
 
 In all of these you can write your own words from `gear:` too. Blocks count up to 2 blocks away to every side, from the floor
 under the forge to one block above it. Nothing has to stay empty in between. Flowing lava and water don't count, only sources.
 One spot can be more than one forge at the same time.
+
+**Job XP:** with Spellwright 0.1.0-beta.10 or newer, working in a forge counts for jobs: what comes out of the grid as `craft`, and what you do
+on the anvil as `anvil`. So the Smith of Spellwright's examples learns from it. Only filling slots gives nothing. In `classes.yml` you can also pay for one
+of your items: `craft: { "itemwright:thunder_axe": 20 }`.
 
 ## 6. Using your items in other mods
 

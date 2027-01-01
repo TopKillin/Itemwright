@@ -1,6 +1,7 @@
 package com.example.itemwright.forge;
 
 import com.example.itemwright.config.ConfigNode;
+import com.example.itemwright.config.Needs;
 import com.example.itemwright.config.TextColors;
 import com.example.itemwright.slots.Gear;
 import com.example.itemwright.slots.Range;
@@ -24,9 +25,10 @@ import java.util.Map;
  * @param items without a shape: what has to be in the grid, and how many
  * @param ticks how long it takes
  * @param slots how many slots of which kind it gets
+ * @param needs who can make it
  */
 public record Crafting(@Nullable Component name, List<List<String>> shape, Map<String, Integer> items, int power, int ticks,
-                       String gives, int amount, Map<String, Range> slots) {
+                       String gives, int amount, Map<String, Range> slots, Needs needs) {
     static final int SIDE = 3, CELLS = SIDE * SIDE;
 
     @Nullable
@@ -53,8 +55,9 @@ public record Crafting(@Nullable Component name, List<List<String>> shape, Map<S
         Map<String, Range> slots = Forging.readSlots(node, checks);
         int ticks = (int) Math.round(node.number("time", 10, 0, 3600) * 20);
         int power = node.integer("power", 0, 0, 10000), amount = node.integer("amount", 1, 1, 64);
+        Needs needs = Needs.parse(node);
         node.finish();
-        return new Crafting(name == null ? null : TextColors.parse(name), shape, items, power, Math.max(1, ticks), gives, amount, slots);
+        return new Crafting(name == null ? null : TextColors.parse(name), shape, items, power, Math.max(1, ticks), gives, amount, slots, needs);
     }
 
     private static List<List<String>> readGrid(ConfigNode node, List<Runnable> checks) {
@@ -164,11 +167,11 @@ public record Crafting(@Nullable Component name, List<List<String>> shape, Map<S
     }
 
     /** How many of what it takes. */
-    Map<String, Integer> needs() {
+    Map<String, Integer> takes() {
         if (shape.isEmpty()) return items;
-        Map<String, Integer> needs = new LinkedHashMap<>();
-        shape.forEach(row -> row.stream().filter(key -> !key.isEmpty()).forEach(key -> needs.merge(key, 1, Integer::sum)));
-        return needs;
+        Map<String, Integer> takes = new LinkedHashMap<>();
+        shape.forEach(row -> row.stream().filter(key -> !key.isEmpty()).forEach(key -> takes.merge(key, 1, Integer::sum)));
+        return takes;
     }
 
     Component title() { return name != null ? name : Forging.nameOf(gives); }

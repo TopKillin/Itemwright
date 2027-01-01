@@ -3,9 +3,11 @@ package com.example.itemwright.item;
 import com.example.itemwright.ModComponents;
 import com.example.itemwright.config.ConfigNode;
 import com.example.itemwright.config.GameLookup;
+import com.example.itemwright.config.Needs;
 import com.example.itemwright.config.Placeholders;
 import com.example.itemwright.config.Suggest;
 import com.example.itemwright.config.TextColors;
+import com.example.itemwright.link.RolesLink;
 import com.example.itemwright.slots.SlotOptions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -44,10 +46,11 @@ import java.util.Set;
  * @param stack  one of it, finished. Make copies, never give this one away
  * @param slot   where it has to be for its skills and stats to work
  * @param options what it has to do with slots
+ * @param needs  which players can use it
  * @param written the skills as they are in the file. Other mods read those, once everything they use is there
  * @param skills  what it can do
  */
-public record ItemDefinition(String id, String file, ItemStack stack, EquipmentSlot slot, SlotOptions options,
+public record ItemDefinition(String id, String file, ItemStack stack, EquipmentSlot slot, SlotOptions options, Needs needs,
                              List<ConfigNode> written, List<ItemSkill> skills) {
     /** What the file decides. Everything else on an item, like damage or the name from an anvil, belongs to the player. */
     static final Set<DataComponentType<?>> FROM_FILE = Set.of(DataComponents.ITEM_NAME, DataComponents.LORE,
@@ -58,7 +61,7 @@ public record ItemDefinition(String id, String file, ItemStack stack, EquipmentS
     /** Goes up when the same file gives a different item, so that items people already have are made again. */
     private static final int FORMAT = 1;
 
-    public ItemDefinition withSkills(List<ItemSkill> found) { return new ItemDefinition(id, file, stack, slot, options, written, List.copyOf(found)); }
+    public ItemDefinition withSkills(List<ItemSkill> found) { return new ItemDefinition(id, file, stack, slot, options, needs, written, List.copyOf(found)); }
 
     private static boolean hasTrigger(ConfigNode node, Trigger trigger) {
         return node.items("skills").stream().map(skill -> skill.get("when"))
@@ -96,6 +99,9 @@ public record ItemDefinition(String id, String file, ItemStack stack, EquipmentS
             // Without this the game makes it purple and slanted.
             if (text != null) lore.add(Component.empty().withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)).append(TextColors.parse(text)));
         }
+        Needs needs = Needs.parse(node);
+        // A code, so everyone sees in green or red what they have themselves.
+        if (!needs.isEmpty() && RolesLink.source != null) lore.add(Component.literal(Placeholders.needsOf(id)).withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)));
         if (lore.size() > ItemLore.MAX_LINES) node.get("lore").error("an item can have at most " + ItemLore.MAX_LINES + " lines");
         else if (!lore.isEmpty()) stack.set(DataComponents.LORE, new ItemLore(lore));
 
@@ -135,7 +141,7 @@ public record ItemDefinition(String id, String file, ItemStack stack, EquipmentS
         if (!options.slots().isEmpty()) stack.set(DataComponents.MAX_STACK_SIZE, 1); // every one has its own things in it
         List<ConfigNode> written = node.items("skills");
         node.finish();
-        return new ItemDefinition(id, node.file(), stack, slot, options, written, List.of());
+        return new ItemDefinition(id, node.file(), stack, slot, options, needs, written, List.of());
     }
 
     private static void readEnchantments(ConfigNode node, ItemStack stack, GameLookup lookup) {

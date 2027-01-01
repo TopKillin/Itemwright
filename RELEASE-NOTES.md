@@ -8,7 +8,14 @@ Make your own items for Minecraft 1.21.1 in simple text files: names, stats, enc
 - Skills when you use the item, hit, get hurt, kill, eat, or every few seconds
 - Change an item in its file, and the ones players already have change too
 
-**New in this version: codes in the lore**
+**New in this version: classes and jobs** (with Spellwright 0.1.0-beta.10 or newer)
+
+- Items can be for some players only: `needs: { class: fire_mage, magic-level: 5 }`. For others they have no stats and no skills. A line under the item says what you need, and what you have already
+- What a forge makes can need a job: `needs: { job-level: { smith: 10 } }`
+- Working in a forge gives job XP
+- Lore can show `%player:class%`, `%player:subclass%` and `%player:job-level:smith%`
+
+**Codes in the lore**
 
 - The lore of an item can show real values of whoever looks at it: `%player:health%`, `%player:xp-level%` and more
 - With Spellwright 0.1.0-beta.9 or newer also `%player:mana%`, `%player:magic-level%`, the rank and cooldown of a spell, and your own variables

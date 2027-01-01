@@ -1,5 +1,6 @@
 package com.example.itemwright.forge;
 
+import com.example.itemwright.link.RolesLink;
 import com.example.itemwright.network.ForgeOptionsPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,6 +15,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -96,12 +98,20 @@ public final class ForgeMenu extends AbstractContainerMenu {
         super.broadcastChanges();
         if (forge == null || !(player instanceof ServerPlayer receiver) || !changed && player.tickCount % 10 != 0) return;
         Map<Block, Integer> around = around();
-        List<Object> now = List.of(around, player.experienceLevel, player.hasInfiniteMaterials(), Forges.everything());
+        List<Object> now = List.of(around, player.experienceLevel, player.hasInfiniteMaterials(), Forges.everything(), Forges.allowed(player));
         if (!changed && now.equals(last)) return;
         changed = false;
         last = now;
         Component title = Forges.title(around);
         PacketDistributor.sendToPlayer(receiver, new ForgeOptionsPayload(containerId, title == null ? Forges.BLOCK.get().getName() : title, options()));
+    }
+
+    /** Every click in the window comes through here. Whoever changes the grid is the one who crafts. */
+    @Override
+    public void clicked(int slot, int button, ClickType type, Player player) {
+        List<ItemStack> before = forge == null ? List.of() : forge.grid().stream().map(ItemStack::copy).toList();
+        super.clicked(slot, button, type, player);
+        if (forge != null && player instanceof ServerPlayer smith && !ItemStack.listMatches(before, forge.grid())) forge.usedBy(smith);
     }
 
     /** The player chose something from the list. */
@@ -120,6 +130,8 @@ public final class ForgeMenu extends AbstractContainerMenu {
             if (made.usedUp() && !bucket.isEmpty()) ItemHandlerHelper.giveItemToPlayer(player, bucket.copyWithCount(amount));
         }
         forge.inside.setItem(ForgeBlockEntity.ANVIL, made.stack());
+        // Filling the slots of an item isn't work, or you could do that again and again.
+        if (made.forged() && RolesLink.source != null) RolesLink.source.work((ServerPlayer) player, "anvil", made.stack());
         BlockPos pos = forge.getBlockPos();
         level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.7f, 0.9f + level.random.nextFloat() * 0.2f);
         level.sendParticles(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 8, 0.2, 0.1, 0.2, 0);
